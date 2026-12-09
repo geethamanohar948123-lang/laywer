@@ -1,0 +1,11 @@
+{
+  "installCommand": "cd legalconnect-v2/client && npm install",
+  "buildCommand": "cd legalconnect-v2/client && npm run build",
+  "outputDirectory": "legalconnect-v2/client/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
