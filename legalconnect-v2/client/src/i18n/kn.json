@@ -1,0 +1,45 @@
+{
+  "appTitle": "ಲೀಗಲ್‌ಕನೆಕ್ಟ್ v2.0",
+  "appSubtitle": "ಬುದ್ಧಿವಂತ ಕಾನೂನು ಪ್ರಕರಣ ಮತ್ತು ಸಾಕ್ಷ್ಯ ಸಮನ್ವಯ ವೇದಿಕೆ",
+  "disclaimer": "ಸ್ವತಂತ್ರ ಸಮನ್ವಯ ವೇದಿಕೆ — CCTNS ಅಥವಾ e-Courts ಬದಲಿಯಲ್ಲ.",
+  "nav": {
+    "clientPortal": "ಕಕ್ಷಿದಾರರ ಪೋರ್ಟಲ್",
+    "lawyerPortal": "ವಕೀಲರ ಪೋರ್ಟಲ್",
+    "policePortal": "ಪೊಲೀಸ್ IO ಪೋರ್ಟಲ್",
+    "logout": "ಲಾಗ್ ಔಟ್",
+    "language": "ಭಾಷೆ"
+  },
+  "roleSwitcher": {
+    "label": "ಡೆಮೊ ಪಾತ್ರ ಬದಲಾವಣೆ",
+    "client": "ಕಕ್ಷಿದಾರ (ಆರವ್)",
+    "lawyerA": "ವಕೀಲ A (ಮೀರಾ)",
+    "lawyerB": "ವಕೀಲ B (ರೋಹನ್)",
+    "policeIo": "ಪೊಲೀಸ್ IO (ರಾಜೇಶ್)"
+  },
+  "client": {
+    "discoverLawyers": "ವಕೀಲರ ಪಟ್ಟಿ (BCI ನಿಯಮ 36)",
+    "submitCase": "ಹೊಸ ಪ್ರಕರಣ ದಾಖಲಿಸಿ",
+    "myCases": "ನನ್ನ ಪ್ರಕರಣಗಳು",
+    "rawNarrativeLabel": "ಮೂಲ ವಿವರಣೆ (ಬದಲಾಯಿಸಲಾಗದ)",
+    "previewFacts": "AI ಸಂಗತಿ ವಿಂಗಡಣೆ ಪೂರ್ವವೀಕ್ಷಣೆ",
+    "confirmFacts": "ಸಂಗತಿಗಳನ್ನು ದೃಢೀಕರಿಸಿ ಸಲ್ಲಿಸಿ",
+    "uploadCopy": "ಪ್ರಮಾಣೀಕೃತ ಪ್ರತಿ ಅಪ್‌ಲೋಡ್ (ಪರಿಶೀಲಿಸದ)",
+    "changeLawyer": "ವಕೀಲರನ್ನು ಬದಲಿಸಿ / NOC ವರ್ಗಾವಣೆ",
+    "courtOverride": "ನ್ಯಾಯಾಲಯದ ಆದೇಶ / ವಕಾಲತ್‌ನಾಮಾ ಬದಲಾವಣೆ"
+  },
+  "lawyer": {
+    "dashboard": "ಕಮಾಂಡ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+    "incomingRequests": "ಬರುವ ವಿನಂತಿಗಳು",
+    "myCase": "ಪ್ರಕರಣ ಕಾರ್ಯಕ್ಷೇತ್ರ",
+    "history": "ವಕೀಲರ ಇತಿಹಾಸ",
+    "ragPanel": "AI ಕಾನೂನು ವಿಭಾಗ ವಿಶ್ಲೇಷಣೆ (RAG)",
+    "recordedSections": "ದಾಖಲಿಸಿದ ವಿಭಾಗಗಳು",
+    "privateNotebook": "ಖಾಸಗಿ ಟಿಪ್ಪಣಿಗಳು (ಗೌಪ್ಯ)",
+    "courtReports": "ನ್ಯಾಯಾಲಯದ ವರದಿಗಳು"
+  },
+  "police": {
+    "lookup": "ಪ್ರಕರಣ ಹುಡುಕಾಟ (FIR / CNR / Case ID)",
+    "publishEvidence": "ದೃಢೀಕೃತ ಸಾಕ್ಷ್ಯ ಪ್ರಕಟಿಸಿ",
+    "ocrReview": "OCR ಪರಿಶೀಲನೆ ಮತ್ತು SHA-256"
+  }
+}

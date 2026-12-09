@@ -1,0 +1,45 @@
+{
+  "appTitle": "LegalConnect v2.0",
+  "appSubtitle": "Independent Legal Case & Evidence Coordination Platform",
+  "disclaimer": "Independent coordination tool — not a replacement for CCTNS, e-Courts, or official judicial records.",
+  "nav": {
+    "clientPortal": "Client Portal",
+    "lawyerPortal": "Advocate Portal",
+    "policePortal": "Police IO Portal",
+    "logout": "Sign Out",
+    "language": "Language"
+  },
+  "roleSwitcher": {
+    "label": "Demo Role Switcher",
+    "client": "Client (Aarav)",
+    "lawyerA": "Advocate A (Meera)",
+    "lawyerB": "Advocate B (Rohan)",
+    "policeIo": "Police IO (Rajesh)"
+  },
+  "client": {
+    "discoverLawyers": "Advocate Directory (BCI Rule 36 Neutral)",
+    "submitCase": "Submit New Case",
+    "myCases": "My Cases & Tracker",
+    "rawNarrativeLabel": "Original Narrative (Stored Immutably)",
+    "previewFacts": "AI Fact Structuring Preview",
+    "confirmFacts": "Confirm Structured Facts & Submit",
+    "uploadCopy": "Upload Certified Copy (Unverified)",
+    "changeLawyer": "Change Advocate / NOC Transfer",
+    "courtOverride": "Court-Order / Vakalatnama Substitution"
+  },
+  "lawyer": {
+    "dashboard": "Command Dashboard",
+    "incomingRequests": "Incoming Requests",
+    "myCase": "Active Case Workspace",
+    "history": "Advocate History",
+    "ragPanel": "AI Statutory Mapper (RAG)",
+    "recordedSections": "Recorded Sections & Precedents",
+    "privateNotebook": "Private Advocate Notebook (Isolated)",
+    "courtReports": "Court Reports & Hearings"
+  },
+  "police": {
+    "lookup": "Case Lookup (FIR / CNR / Case ID)",
+    "publishEvidence": "Publish Verified Evidence",
+    "ocrReview": "OCR Human Verification & SHA-256"
+  }
+}

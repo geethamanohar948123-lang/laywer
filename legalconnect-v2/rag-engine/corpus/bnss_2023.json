@@ -1,0 +1,50 @@
+[
+  {
+    "act": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+    "shortCode": "BNSS",
+    "regime": "NEW_CRIMINAL_LAWS_2023",
+    "effectiveDate": "2024-07-01",
+    "section": "Section 173",
+    "title": "Information in cognizable cases (Zero FIR & e-FIR)",
+    "text": "Every information relating to the commission of a cognizable offence, irrespective of the area where the offence is committed, may be given orally or by electronic communication to an officer in charge of a police station. Electronic communication shall be taken on record on being signed within three days by the person giving it. A copy of the information shall be given forthwith, free of cost, to the informant or victim.",
+    "keywords": ["fir", "zero fir", "efir", "police complaint", "cognizable", "jurisdiction"],
+    "cognizable": true,
+    "bailable": null
+  },
+  {
+    "act": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+    "shortCode": "BNSS",
+    "regime": "NEW_CRIMINAL_LAWS_2023",
+    "effectiveDate": "2024-07-01",
+    "section": "Section 176",
+    "title": "Procedure for investigation & mandatory forensic visit",
+    "text": "In relation to an offence punishable with imprisonment for seven years or more, the officer in charge of a police station shall cause a forensic expert to visit the crime scene to collect forensic evidence and also cause videography of the process on mobile phone or any other electronic device.",
+    "keywords": ["investigation", "forensic", "crime scene", "videography", "evidence collection"],
+    "cognizable": null,
+    "bailable": null
+  },
+  {
+    "act": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+    "shortCode": "BNSS",
+    "regime": "NEW_CRIMINAL_LAWS_2023",
+    "effectiveDate": "2024-07-01",
+    "section": "Section 193",
+    "title": "Report of police officer on completion of investigation (Charge Sheet)",
+    "text": "Every investigation under this Chapter shall be completed without unnecessary delay. The officer in charge of the police station shall forward to a Magistrate empowered to take cognizance of the offence a police report (charge sheet), and inform the informant or victim of the progress of investigation within ninety days including by electronic communication.",
+    "keywords": ["charge sheet", "final report", "investigation progress", "90 days", "magistrate"],
+    "cognizable": null,
+    "bailable": null
+  },
+  {
+    "act": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+    "shortCode": "BNSS",
+    "regime": "NEW_CRIMINAL_LAWS_2023",
+    "effectiveDate": "2024-07-01",
+    "section": "Section 482",
+    "title": "Direction for grant of bail to person apprehending arrest (Anticipatory Bail)",
+    "text": "When any person has reason to believe that he may be arrested on an accusation of having committed a non-bailable offence, he may apply to the High Court or the Court of Session for a direction under this section that in the event of such arrest, he shall be released on bail.",
+    "keywords": ["anticipatory bail", "bail", "arrest", "sessions court", "high court"],
+    "cognizable": null,
+    "bailable": null
+  }
+]

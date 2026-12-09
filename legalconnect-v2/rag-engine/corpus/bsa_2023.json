@@ -1,0 +1,26 @@
+[
+  {
+    "act": "Bharatiya Sakshya Adhiniyam, 2023",
+    "shortCode": "BSA",
+    "regime": "NEW_CRIMINAL_LAWS_2023",
+    "effectiveDate": "2024-07-01",
+    "section": "Section 63",
+    "title": "Admissibility of electronic records",
+    "text": "Any information contained in an electronic record which is printed on paper, stored, recorded or copied in optical or magnetic media or semiconductor memory produced by a computer or any communication device shall be deemed to be a document and shall be admissible in any proceedings without further proof or production of the original, provided it is accompanied by a certificate in the Schedule signed by a person in charge of the computer/device and an expert (hash value verification).",
+    "keywords": ["electronic evidence", "digital record", "certificate", "hash", "whatsapp", "cctv", "email"],
+    "cognizable": null,
+    "bailable": null
+  },
+  {
+    "act": "Bharatiya Sakshya Adhiniyam, 2023",
+    "shortCode": "BSA",
+    "regime": "NEW_CRIMINAL_LAWS_2023",
+    "effectiveDate": "2024-07-01",
+    "section": "Section 57",
+    "title": "Primary evidence (including electronic/digital records)",
+    "text": "Primary evidence means the document itself produced for the inspection of the Court. Where an electronic or digital record is created or stored simultaneously or sequentially in multiple files, each such file is primary evidence. Video recording stored in electronic form and transmitted or broadcast is primary evidence.",
+    "keywords": ["primary evidence", "digital record", "video", "original", "electronic"],
+    "cognizable": null,
+    "bailable": null
+  }
+]

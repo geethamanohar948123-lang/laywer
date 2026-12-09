@@ -1,0 +1,45 @@
+{
+  "appTitle": "लीगलकनेक्ट v2.0",
+  "appSubtitle": "बुद्धिमान कानूनी मामला एवं साक्ष्य समन्वय मंच",
+  "disclaimer": "स्वतंत्र समन्वय मंच — यह CCTNS या e-Courts का विकल्प नहीं है।",
+  "nav": {
+    "clientPortal": "क्लाइंट पोर्टल",
+    "lawyerPortal": "अधिवक्ता पोर्टल",
+    "policePortal": "पुलिस IO पोर्टल",
+    "logout": "लॉग आउट",
+    "language": "भाषा"
+  },
+  "roleSwitcher": {
+    "label": "डेमो भूमिका स्विचर",
+    "client": "क्लाइंट (आरव)",
+    "lawyerA": "अधिवक्ता A (मीरा)",
+    "lawyerB": "अधिवक्ता B (रोहन)",
+    "policeIo": "पुलिस IO (राजेश)"
+  },
+  "client": {
+    "discoverLawyers": "अधिवक्ता निर्देशिका (BCI नियम 36 तटस्थ)",
+    "submitCase": "नया मामला दर्ज करें",
+    "myCases": "मेरे मामले",
+    "rawNarrativeLabel": "मूल विवरण (अपरिवर्तनीय)",
+    "previewFacts": "AI तथ्य पूर्वावलोकन",
+    "confirmFacts": "तथ्यों की पुष्टि करें और जमा करें",
+    "uploadCopy": "प्रमाणित प्रति अपलोड (असत्यापित)",
+    "changeLawyer": "अधिवक्ता बदलें / NOC स्थानांतरण",
+    "courtOverride": "न्यायालय आदेश / वकालतनामा प्रतिस्थापन"
+  },
+  "lawyer": {
+    "dashboard": "कमांड डैशबोर्ड",
+    "incomingRequests": "आने वाले अनुरोध",
+    "myCase": "सक्रिय मामला कार्यक्षेत्र",
+    "history": "अधिवक्ता इतिहास",
+    "ragPanel": "AI वैधानिक विश्लेषण (RAG)",
+    "recordedSections": "दर्ज धाराएं और नज़ीरें",
+    "privateNotebook": "निजी नोटबुक (पृथक)",
+    "courtReports": "न्यायालय रिपोर्ट और सुनवाई"
+  },
+  "police": {
+    "lookup": "मामला खोजें (FIR / CNR / Case ID)",
+    "publishEvidence": "सत्यापित साक्ष्य प्रकाशित करें",
+    "ocrReview": "OCR मानव सत्यापन और SHA-256"
+  }
+}

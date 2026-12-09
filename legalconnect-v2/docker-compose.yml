@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: legalconnect-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: legalconnect-chroma
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+
+  rag-engine:
+    build: ./rag-engine
+    container_name: legalconnect-rag
+    ports:
+      - "8000:8000"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - CHROMA_PERSIST_DIR=/app/chroma_db
+    depends_on:
+      - chromadb
+
+  server:
+    build: ./server
+    container_name: legalconnect-server
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongodb:27017/legalconnect_v2
+      - JWT_SECRET=${JWT_SECRET:-dev_jwt_secret_change_in_prod}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-dev_refresh_secret_change_in_prod}
+      - SIGNED_URL_SECRET=${SIGNED_URL_SECRET:-dev_hmac_secret_change_in_prod}
+      - RAG_ENGINE_URL=http://rag-engine:8000
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - CLIENT_ORIGIN=http://localhost:5173
+    depends_on:
+      - mongodb
+      - rag-engine
+
+volumes:
+  mongo_data:
+  chroma_data:

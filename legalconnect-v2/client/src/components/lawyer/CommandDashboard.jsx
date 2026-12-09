@@ -1,0 +1,128 @@
+import React from 'react';
+import { Bell, Calendar, ArrowRightLeft, Briefcase, AlertTriangle } from 'lucide-react';
+
+export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests }) {
+  const { incomingRequests = [], activeCases = [], pendingNocs = [], upcomingHearings = [] } = dashboard || {};
+  const slaBreaches = incomingRequests.filter((r) => r.slaBreached).length;
+
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div
+          onClick={onGoToRequests}
+          className="bg-white rounded-xl border border-slate-200 p-4 cursor-pointer hover:border-amber-400 transition"
+        >
+          <div className="flex items-center justify-between text-slate-500 text-xs">
+            <span>Pending Requests</span>
+            <Bell className="w-4 h-4 text-amber-500" />
+          </div>
+          <div className="text-2xl font-bold text-slate-900 mt-1">{incomingRequests.length}</div>
+          <p className="text-[11px] text-slate-500 mt-1">
+            {slaBreaches > 0 ? (
+              <span className="text-red-600 font-semibold">{slaBreaches} SLA Breached!</span>
+            ) : (
+              '48h SLA target active'
+            )}
+          </p>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-4">
+          <div className="flex items-center justify-between text-slate-500 text-xs">
+            <span>Active Cases</span>
+            <Briefcase className="w-4 h-4 text-indigo-600" />
+          </div>
+          <div className="text-2xl font-bold text-slate-900 mt-1">{activeCases.length}</div>
+          <p className="text-[11px] text-slate-500 mt-1">Assigned & active dockets</p>
+        </div>
+
+        <div
+          onClick={onGoToRequests}
+          className="bg-white rounded-xl border border-slate-200 p-4 cursor-pointer hover:border-amber-400 transition"
+        >
+          <div className="flex items-center justify-between text-slate-500 text-xs">
+            <span>Pending NOC Transfers</span>
+            <ArrowRightLeft className="w-4 h-4 text-amber-600" />
+          </div>
+          <div className="text-2xl font-bold text-slate-900 mt-1">{pendingNocs.length}</div>
+          <p className="text-[11px] text-slate-500 mt-1">Grant or dispute transfer</p>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-4">
+          <div className="flex items-center justify-between text-slate-500 text-xs">
+            <span>Upcoming Hearings</span>
+            <Calendar className="w-4 h-4 text-emerald-600" />
+          </div>
+          <div className="text-2xl font-bold text-slate-900 mt-1">{upcomingHearings.length}</div>
+          <p className="text-[11px] text-slate-500 mt-1">Next 30 days</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+          <h3 className="text-sm font-bold text-slate-900">Active Case Dockets</h3>
+          {activeCases.length === 0 ? (
+            <p className="text-xs text-slate-500">No active cases assigned yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {activeCases.map((c) => (
+                <div
+                  key={c._id}
+                  onClick={() => onOpenCase(c._id)}
+                  className="border border-slate-200 rounded-lg p-3 hover:bg-slate-50 cursor-pointer flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-mono bg-slate-100 px-2 py-0.5 rounded">
+                        {c.systemCaseId}
+                      </span>
+                      <span className="text-[11px] font-mono bg-slate-900 text-amber-300 px-2 py-0.5 rounded">
+                        {c.applicableRegime}
+                      </span>
+                      {c.status === 'TRANSFER_PENDING' && (
+                        <span className="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold">
+                          NOC Pending
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="text-sm font-semibold text-slate-900 mt-1">{c.title}</h4>
+                    <p className="text-xs text-slate-500">
+                      Client: {c.clientId?.name} • {c.city} • Incident:{' '}
+                      {new Date(c.incidentDate).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <button className="text-xs font-semibold text-indigo-700 hover:underline shrink-0">
+                    Open Workspace →
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+          <h3 className="text-sm font-bold text-slate-900">Upcoming Hearings & SLA Alerts</h3>
+          {upcomingHearings.length === 0 && slaBreaches === 0 ? (
+            <p className="text-xs text-slate-500">No immediate hearings or SLA alerts.</p>
+          ) : (
+            <div className="space-y-2">
+              {slaBreaches > 0 && (
+                <div className="bg-red-50 border border-red-200 text-red-700 p-2.5 rounded-lg text-xs flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  {slaBreaches} incoming case request(s) exceeded the 48-hour SLA window.
+                </div>
+              )}
+              {upcomingHearings.map((h) => (
+                <div key={h._id} className="border border-slate-200 rounded-lg p-2.5 text-xs">
+                  <div className="font-semibold text-slate-800">{h.title}</div>
+                  <div className="text-slate-500 mt-0.5">
+                    {h.systemCaseId} • {new Date(h.nextHearingDate).toLocaleDateString()}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

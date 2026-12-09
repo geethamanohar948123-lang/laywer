@@ -1,0 +1,42 @@
+const express = require('express');
+const multer = require('multer');
+const { authenticate } = require('../middleware/authMiddleware');
+const { requireRole, authorizeCaseAccess } = require('../middleware/rbacMiddleware');
+const {
+  discoverLawyers,
+  previewStructuredFacts,
+  createCase,
+  getClientCases,
+  getClientCaseDetail,
+  uploadUnverifiedCopy,
+  initiateNocTransfer,
+  submitCourtOrderOverride,
+  fileComplaint,
+  getComplaints,
+} = require('../controllers/clientController');
+
+const router = express.Router();
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
+
+router.use(authenticate);
+
+// Neutral directory accessible to Client (and Lawyer for incoming transfer selection)
+router.get('/lawyers', requireRole('Client', 'Lawyer'), discoverLawyers);
+
+router.use(requireRole('Client'));
+router.post('/cases/preview-facts', previewStructuredFacts);
+router.post('/cases', createCase);
+router.get('/cases', getClientCases);
+router.get('/cases/:caseId', authorizeCaseAccess, getClientCaseDetail);
+router.post('/cases/:caseId/records', authorizeCaseAccess, upload.single('file'), uploadUnverifiedCopy);
+router.post('/cases/:caseId/transfer', authorizeCaseAccess, initiateNocTransfer);
+router.post(
+  '/cases/:caseId/transfer/:transferId/court-override',
+  authorizeCaseAccess,
+  upload.single('file'),
+  submitCourtOrderOverride
+);
+router.get('/complaints', getComplaints);
+router.post('/complaints', fileComplaint);
+
+module.exports = router;

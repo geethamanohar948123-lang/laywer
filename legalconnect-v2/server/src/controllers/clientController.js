@@ -1,0 +1,413 @@
+const crypto = require('crypto');
+const Case = require('../models/Case');
+const CaseAssignment = require('../models/CaseAssignment');
+const LawyerProfile = require('../models/LawyerProfile');
+const PoliceRecord = require('../models/PoliceRecord');
+const CourtReport = require('../models/CourtReport');
+const Transfer = require('../models/Transfer');
+const AuditLog = require('../models/AuditLog');
+const Complaint = require('../models/Complaint');
+const { saveEncryptedObject } = require('../config/storage');
+const { sha256Buffer } = require('../services/hashService');
+const { extractOcrText } = require('../services/ocrService');
+const { appendAuditEvent } = require('../services/auditService');
+const {
+  determineApplicableRegime,
+  extractStructuredFacts,
+} = require('../services/ragClientService');
+
+// BCI Rule 36 Compliant Neutral Lawyer Directory
+async function discoverLawyers(req, res) {
+  try {
+    const { category, city, language, minEnrolmentYear } = req.query;
+    const filter = { isVerifiedAdvocate: true };
+    if (category) filter.practiceCategories = category;
+    if (city) filter.city = new RegExp(`^${city.trim()}$`, 'i');
+    if (language) filter.languages = language;
+    if (minEnrolmentYear) filter.barEnrolmentYear = { $gte: Number(minEnrolmentYear) };
+
+    // Strictly unranked: deterministic alphabetical/enrolment order, no ratings or paid boosts
+    const profiles = await LawyerProfile.find(filter)
+      .populate('userId', 'name email city preferredLanguage')
+      .sort({ barEnrolmentYear: 1 })
+      .lean();
+
+    const neutralDirectory = profiles
+      .filter((p) => p.userId)
+      .map((p) => ({
+        lawyerId: p.userId._id,
+        name: p.userId.name,
+        barEnrolmentNumber: p.barEnrolmentNumber,
+        barEnrolmentYear: p.barEnrolmentYear,
+        stateBarCouncil: p.stateBarCouncil,
+        practiceCategories: p.practiceCategories,
+        city: p.city,
+        courtsPracticing: p.courtsPracticing,
+        languages: p.languages,
+        availabilityStatus: p.availabilityStatus,
+      }));
+
+    res.json({
+      bciRule36Notice:
+        'Neutral, unranked advocate directory. Filtered strictly by practice area, city, language, and Bar enrolment year.',
+      lawyers: neutralDirectory,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+async function previewStructuredFacts(req, res) {
+  try {
+    const { rawNarrative, incidentDate, city, category } = req.body;
+    if (!rawNarrative || !incidentDate) {
+      return res.status(400).json({ error: 'rawNarrative and incidentDate are required' });
+    }
+    const applicableRegime = determineApplicableRegime(incidentDate);
+    const structuredFacts = extractStructuredFacts({ rawNarrative, incidentDate, city, category });
+    res.json({ applicableRegime, structuredFacts });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+async function createCase(req, res) {
+  try {
+    const {
+      title,
+      category,
+      city,
+      incidentDate,
+      rawNarrative,
+      rawNarrativeLanguage = 'en',
+      structuredFacts,
+      selectedLawyerId,
+      firNumber = '',
+      policeStation = '',
+    } = req.body;
+
+    if (!title || !category || !incidentDate || !rawNarrative) {
+      return res.status(400).json({ error: 'title, category, incidentDate, and rawNarrative are required' });
+    }
+
+    const applicableRegime = determineApplicableRegime(incidentDate);
+    const systemCaseId = `LC-${new Date().getFullYear()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    const slaHours = Number(process.env.SLA_HOURS || 48);
+    const slaDeadline = selectedLawyerId ? new Date(Date.now() + slaHours * 3600 * 1000) : null;
+
+    const newCase = await Case.create({
+      systemCaseId,
+      title,
+      category,
+      city: city || req.user.city || 'Bengaluru',
+      clientId: req.user._id,
+      activeLawyerId: selectedLawyerId || null,
+      firNumber,
+      policeStation,
+      incidentDate: new Date(incidentDate),
+      applicableRegime,
+      rawNarrative,
+      rawNarrativeLanguage,
+      structuredFacts: {
+        summary: structuredFacts?.summary || '',
+        timeline: structuredFacts?.timeline || [],
+        partiesInvolved: structuredFacts?.partiesInvolved || [],
+        keyLocations: structuredFacts?.keyLocations || [],
+        confirmedByClient: Boolean(structuredFacts?.confirmedByClient),
+        confirmedAt: structuredFacts?.confirmedByClient ? new Date() : null,
+      },
+      status: selectedLawyerId ? 'PENDING_LAWYER_ACCEPTANCE' : 'DRAFT',
+      slaDeadline,
+    });
+
+    if (selectedLawyerId) {
+      await CaseAssignment.create({
+        caseId: newCase._id,
+        lawyerId: selectedLawyerId,
+        assignedByClientId: req.user._id,
+        status: 'PENDING',
+      });
+    }
+
+    await appendAuditEvent({
+      caseId: newCase._id,
+      actorUserId: req.user._id,
+      actorRole: req.user.role,
+      action: 'CASE_CREATED_IMMUTABLE_INTAKE',
+      resourceType: 'Case',
+      resourceId: newCase.systemCaseId,
+      details: { applicableRegime, selectedLawyerId: selectedLawyerId || null },
+    });
+
+    res.status(201).json({ case: newCase });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+async function getClientCases(req, res) {
+  try {
+    const cases = await Case.find({ clientId: req.user._id })
+      .populate('activeLawyerId', 'name email city')
+      .sort({ createdAt: -1 })
+      .lean();
+    res.json({ cases });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+async function getClientCaseDetail(req, res) {
+  try {
+    const caseDoc = await Case.findById(req.caseDoc._id)
+      .populate('activeLawyerId', 'name email city')
+      .lean();
+
+    // Disclosure gate: Clients only see CLIENT_AND_LAWYER records (never LAWYER_ONLY_REDACTED or SEALED_COURT_ONLY)
+    const records = await PoliceRecord.find({
+      caseId: caseDoc._id,
+      disclosureClass: 'CLIENT_AND_LAWYER',
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const courtReports = await CourtReport.find({
+      caseId: caseDoc._id,
+      visibleToClient: true,
+    })
+      .sort({ hearingDate: -1 })
+      .lean();
+
+    const transfers = await Transfer.find({ caseId: caseDoc._id })
+      .populate('outgoingLawyerId', 'name')
+      .populate('incomingLawyerId', 'name')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const auditTrail = await AuditLog.find({ caseId: caseDoc._id })
+      .sort({ timestamp: -1 })
+      .limit(40)
+      .lean();
+
+    res.json({
+      case: caseDoc,
+      records,
+      courtReports,
+      transfers,
+      auditTrail,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+// Standalone resilience: Client uploads certified copy tagged UNVERIFIED_COPY
+async function uploadUnverifiedCopy(req, res) {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'Document file is required' });
+    }
+    const { recordType = 'FIR', title = 'Client Certified Copy', firNumber = '' } = req.body;
+    const sha256Hash = sha256Buffer(req.file.buffer);
+    const storageKey = saveEncryptedObject(
+      `${req.caseDoc.systemCaseId}_${Date.now()}_${req.file.originalname}`,
+      req.file.buffer
+    );
+    const ocrText = extractOcrText(req.file.buffer, req.file.mimetype, req.file.originalname);
+
+    const record = await PoliceRecord.create({
+      caseId: req.caseDoc._id,
+      uploadedByUserId: req.user._id,
+      uploadedByRole: 'Client',
+      recordType,
+      title,
+      recordSource: 'UNVERIFIED_COPY',
+      disclosureClass: 'CLIENT_AND_LAWYER',
+      originalFilename: req.file.originalname,
+      mimeType: req.file.mimetype,
+      fileSize: req.file.size,
+      storageKey,
+      sha256Hash,
+      ocrText,
+      ocrVerified: false,
+      firNumber: firNumber || req.caseDoc.firNumber,
+    });
+
+    await appendAuditEvent({
+      caseId: req.caseDoc._id,
+      actorUserId: req.user._id,
+      actorRole: req.user.role,
+      action: 'CLIENT_UPLOADED_UNVERIFIED_COPY',
+      resourceType: 'PoliceRecord',
+      resourceId: record._id,
+      details: { sha256Hash, recordType },
+    });
+
+    res.status(201).json({ record });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+async function initiateNocTransfer(req, res) {
+  try {
+    const { incomingLawyerId, reason } = req.body;
+    const caseDoc = req.caseDoc;
+    if (!caseDoc.activeLawyerId) {
+      return res.status(400).json({ error: 'No active lawyer assigned to transfer from' });
+    }
+    if (!incomingLawyerId || !reason) {
+      return res.status(400).json({ error: 'incomingLawyerId and reason are required' });
+    }
+    if (String(caseDoc.activeLawyerId) === String(incomingLawyerId)) {
+      return res.status(400).json({ error: 'Incoming lawyer must be different from current active lawyer' });
+    }
+
+    const transfer = await Transfer.create({
+      caseId: caseDoc._id,
+      clientId: req.user._id,
+      outgoingLawyerId: caseDoc.activeLawyerId,
+      incomingLawyerId,
+      reason,
+      status: 'NOC_REQUESTED',
+    });
+
+    caseDoc.status = 'TRANSFER_PENDING';
+    await caseDoc.save();
+
+    await appendAuditEvent({
+      caseId: caseDoc._id,
+      actorUserId: req.user._id,
+      actorRole: req.user.role,
+      action: 'NOC_TRANSFER_INITIATED',
+      resourceType: 'Transfer',
+      resourceId: transfer._id,
+      details: { outgoingLawyerId: caseDoc.activeLawyerId, incomingLawyerId },
+    });
+
+    res.status(201).json({ transfer });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+// Court-Order / Vakalatnama Substitution Override when outgoing lawyer refuses/disputes NOC
+async function submitCourtOrderOverride(req, res) {
+  try {
+    const { transferId } = req.params;
+    const { orderReferenceNumber, courtName } = req.body;
+    if (!req.file || !orderReferenceNumber || !courtName) {
+      return res.status(400).json({
+        error: 'Court order PDF/image, orderReferenceNumber, and courtName are required',
+      });
+    }
+
+    const transfer = await Transfer.findOne({
+      _id: transferId,
+      caseId: req.caseDoc._id,
+      clientId: req.user._id,
+    });
+    if (!transfer) {
+      return res.status(404).json({ error: 'Transfer request not found' });
+    }
+
+    const sha256Hash = sha256Buffer(req.file.buffer);
+    const storageKey = saveEncryptedObject(
+      `COURT_OVERRIDE_${req.caseDoc.systemCaseId}_${Date.now()}_${req.file.originalname}`,
+      req.file.buffer
+    );
+
+    transfer.courtOrderOverride = {
+      submitted: true,
+      orderReferenceNumber,
+      courtName,
+      storageKey,
+      sha256Hash,
+      submittedAt: new Date(),
+    };
+    transfer.status = 'COMPLETED';
+    transfer.completedAt = new Date();
+    await transfer.save();
+
+    // Close outgoing assignment and activate incoming lawyer
+    await CaseAssignment.updateMany(
+      { caseId: req.caseDoc._id, lawyerId: transfer.outgoingLawyerId, status: 'ACCEPTED' },
+      { $set: { status: 'TRANSFERRED_OUT', endedAt: new Date(), endReason: 'Court-Order Substitution' } }
+    );
+    await CaseAssignment.create({
+      caseId: req.caseDoc._id,
+      lawyerId: transfer.incomingLawyerId,
+      assignedByClientId: req.user._id,
+      status: 'ACCEPTED',
+      conflictCheckConfirmed: true,
+      acceptedAt: new Date(),
+    });
+
+    req.caseDoc.activeLawyerId = transfer.incomingLawyerId;
+    req.caseDoc.status = 'ACTIVE';
+    await req.caseDoc.save();
+
+    await appendAuditEvent({
+      caseId: req.caseDoc._id,
+      actorUserId: req.user._id,
+      actorRole: req.user.role,
+      action: 'COURT_ORDER_NOC_OVERRIDE_COMPLETED',
+      resourceType: 'Transfer',
+      resourceId: transfer._id,
+      details: { orderReferenceNumber, courtName, sha256Hash },
+    });
+
+    res.json({ transfer, case: req.caseDoc });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+async function fileComplaint(req, res) {
+  try {
+    const { caseId, category, description } = req.body;
+    const complaint = await Complaint.create({
+      caseId: caseId || null,
+      raisedByUserId: req.user._id,
+      category,
+      description,
+    });
+    await appendAuditEvent({
+      caseId: caseId || null,
+      actorUserId: req.user._id,
+      actorRole: req.user.role,
+      action: 'CLIENT_ESCALATION_FILED',
+      resourceType: 'Complaint',
+      resourceId: complaint._id,
+      details: { category },
+    });
+    res.status(201).json({ complaint });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+async function getComplaints(req, res) {
+  try {
+    const complaints = await Complaint.find({ raisedByUserId: req.user._id })
+      .populate('caseId', 'systemCaseId title')
+      .sort({ createdAt: -1 })
+      .lean();
+    res.json({ complaints });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+module.exports = {
+  discoverLawyers,
+  previewStructuredFacts,
+  createCase,
+  getClientCases,
+  getClientCaseDetail,
+  uploadUnverifiedCopy,
+  initiateNocTransfer,
+  submitCourtOrderOverride,
+  fileComplaint,
+  getComplaints,
+};

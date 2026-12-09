@@ -1,0 +1,209 @@
+import React, { useEffect, useState } from 'react';
+import { LayoutDashboard, Inbox, Briefcase, Archive, Eye } from 'lucide-react';
+import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import CommandDashboard from '../components/lawyer/CommandDashboard';
+import IncomingRequests from '../components/lawyer/IncomingRequests';
+import RagStatutoryPanel from '../components/lawyer/RagStatutoryPanel';
+import RecordedSections from '../components/lawyer/RecordedSections';
+import PrivateNotebook from '../components/lawyer/PrivateNotebook';
+import CourtReportsLog from '../components/lawyer/CourtReportsLog';
+import AdvocateHistory from '../components/lawyer/AdvocateHistory';
+import IntegrityBadge from '../components/common/IntegrityBadge';
+import SecureDocViewer from '../components/common/SecureDocViewer';
+import AuditTimeline from '../components/common/AuditTimeline';
+
+export default function LawyerPortal() {
+  const { t } = useAuth();
+  const [tab, setTab] = useState('dashboard');
+  const [dashboard, setDashboard] = useState(null);
+  const [activeCaseId, setActiveCaseId] = useState(null);
+  const [workspace, setWorkspace] = useState(null);
+  const [viewingRecord, setViewingRecord] = useState(null);
+
+  const loadDashboard = async () => {
+    const { data } = await api.get('/lawyer/dashboard');
+    setDashboard(data);
+    if (!activeCaseId && data.activeCases?.[0]) {
+      setActiveCaseId(data.activeCases[0]._id);
+    }
+  };
+
+  const loadWorkspace = async (caseId) => {
+    if (!caseId) return;
+    const { data } = await api.get(`/lawyer/cases/${caseId}`);
+    setWorkspace(data);
+  };
+
+  useEffect(() => {
+    loadDashboard();
+  }, []);
+
+  useEffect(() => {
+    if (activeCaseId && tab === 'workspace') {
+      loadWorkspace(activeCaseId);
+    }
+  }, [activeCaseId, tab]);
+
+  const openCase = (caseId) => {
+    setActiveCaseId(caseId);
+    setTab('workspace');
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold text-slate-900">{t.nav.lawyerPortal}</h2>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setTab('dashboard')}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
+              tab === 'dashboard' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            }`}
+          >
+            <LayoutDashboard className="w-4 h-4" /> {t.lawyer.dashboard}
+          </button>
+          <button
+            onClick={() => setTab('requests')}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
+              tab === 'requests' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            }`}
+          >
+            <Inbox className="w-4 h-4" /> {t.lawyer.incomingRequests}
+          </button>
+          <button
+            onClick={() => setTab('workspace')}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
+              tab === 'workspace' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            }`}
+          >
+            <Briefcase className="w-4 h-4" /> {t.lawyer.myCase}
+          </button>
+          <button
+            onClick={() => setTab('history')}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
+              tab === 'history' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            }`}
+          >
+            <Archive className="w-4 h-4" /> {t.lawyer.history}
+          </button>
+        </div>
+      </div>
+
+      {tab === 'dashboard' && (
+        <CommandDashboard
+          dashboard={dashboard}
+          onOpenCase={openCase}
+          onGoToRequests={() => setTab('requests')}
+        />
+      )}
+
+      {tab === 'requests' && (
+        <IncomingRequests
+          incomingRequests={dashboard?.incomingRequests}
+          pendingNocs={dashboard?.pendingNocs}
+          onRefresh={loadDashboard}
+        />
+      )}
+
+      {tab === 'history' && <AdvocateHistory onOpenCase={openCase} />}
+
+      {tab === 'workspace' && (
+        <div className="space-y-5">
+          {!workspace ? (
+            <div className="bg-white rounded-xl border border-slate-200 p-6 text-xs text-slate-500">
+              Select an active case from the Command Dashboard or accept an incoming request.
+            </div>
+          ) : (
+            <>
+              <div className="bg-white rounded-xl border border-slate-200 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded">
+                      {workspace.case.systemCaseId}
+                    </span>
+                    <h3 className="text-lg font-bold text-slate-900 mt-1">{workspace.case.title}</h3>
+                    <p className="text-xs text-slate-500">
+                      Client: {workspace.case.clientId?.name} • Regime: {workspace.case.applicableRegime} •
+                      {workspace.isActiveLawyer ? ' Active Advocate' : ' Read-Only Historical View'}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-3 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-800">
+                  <span className="font-semibold">Immutable Client Narrative: </span>
+                  {workspace.case.rawNarrative}
+                </div>
+              </div>
+
+              <RagStatutoryPanel
+                caseDoc={workspace.case}
+                analyses={workspace.aiAnalyses}
+                isActiveLawyer={workspace.isActiveLawyer}
+                onRefresh={() => loadWorkspace(activeCaseId)}
+              />
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <RecordedSections
+                  caseId={workspace.case._id}
+                  sections={workspace.recordedSections}
+                  isActiveLawyer={workspace.isActiveLawyer}
+                  onRefresh={() => loadWorkspace(activeCaseId)}
+                />
+                <PrivateNotebook
+                  caseId={workspace.case._id}
+                  notes={workspace.privateNotes}
+                  onRefresh={() => loadWorkspace(activeCaseId)}
+                />
+              </div>
+
+              <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                <h4 className="text-sm font-bold text-slate-900">
+                  Evidence & Police Records (Includes LAWYER_ONLY_REDACTED)
+                </h4>
+                {workspace.records.length === 0 ? (
+                  <p className="text-xs text-slate-500">No records uploaded yet.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {workspace.records.map((rec) => (
+                      <div
+                        key={rec._id}
+                        className="border border-slate-200 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <div className="space-y-1">
+                          <div className="text-xs font-semibold text-slate-900">
+                            {rec.title} ({rec.disclosureClass})
+                          </div>
+                          <IntegrityBadge sha256Hash={rec.sha256Hash} recordSource={rec.recordSource} />
+                        </div>
+                        <button
+                          onClick={() => setViewingRecord(rec)}
+                          className="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1"
+                        >
+                          <Eye className="w-3.5 h-3.5" /> Secure View
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <CourtReportsLog
+                  caseId={workspace.case._id}
+                  reports={workspace.courtReports}
+                  isActiveLawyer={workspace.isActiveLawyer}
+                  onRefresh={() => loadWorkspace(activeCaseId)}
+                />
+                <AuditTimeline events={workspace.auditTrail} />
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {viewingRecord && (
+        <SecureDocViewer record={viewingRecord} onClose={() => setViewingRecord(null)} />
+      )}
+    </div>
+  );
+}
