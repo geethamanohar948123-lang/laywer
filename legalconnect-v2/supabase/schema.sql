@@ -229,3 +229,8 @@ CREATE TABLE IF NOT EXISTS complaints (
   resolution_notes TEXT DEFAULT '',
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Grant backend service_role full access while keeping RLS enabled against anon/public access
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;

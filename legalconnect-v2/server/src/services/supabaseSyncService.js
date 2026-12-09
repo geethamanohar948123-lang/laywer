@@ -15,7 +15,7 @@ async function syncCoreToSupabase() {
 
   const users = await User.find().lean();
   if (users.length > 0) {
-    await supabase.from('users').upsert(
+    const { error } = await supabase.from('users').upsert(
       users.map((u) => ({
         id: String(u._id),
         name: u.name,
@@ -32,6 +32,7 @@ async function syncCoreToSupabase() {
       })),
       { onConflict: 'id' }
     );
+    if (error) throw new Error(`Supabase users sync failed: ${error.message}`);
   }
 
   const profiles = await LawyerProfile.find().lean();
