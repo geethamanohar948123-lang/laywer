@@ -77,9 +77,11 @@ const PORT = Number(process.env.PORT || 5000);
 
 async function start() {
   await connectDB();
-  const seedRes = await seedDatabase();
-  if (seedRes.seeded) {
-    console.log('[Server]', seedRes.message);
+  if (process.env.AUTO_SEED === 'true') {
+    const seedRes = await seedDatabase();
+    if (seedRes.seeded) {
+      console.log('[Server]', seedRes.message);
+    }
   }
   startSlaScheduler();
   app.listen(PORT, () => {

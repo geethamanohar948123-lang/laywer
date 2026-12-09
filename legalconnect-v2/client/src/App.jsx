@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CaseProvider } from './context/CaseContext';
 import Navbar from './components/common/Navbar';
-import RoleSwitcherBanner from './components/common/RoleSwitcherBanner';
 import LoginPage from './pages/LoginPage';
 import ClientPortal from './pages/ClientPortal';
 import LawyerPortal from './pages/LawyerPortal';
@@ -37,7 +36,6 @@ export default function App() {
         <BrowserRouter>
           <div className="min-h-screen flex flex-col bg-slate-50">
             <Navbar />
-            <RoleSwitcherBanner />
             <main className="flex-1">
               <Routes>
                 <Route path="/login" element={<LoginPage />} />

@@ -4,11 +4,11 @@ import { Scale, Lock, UserPlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
-  const { login, register, switchDemoRole, sessionAlert } = useAuth();
+  const { login, register, sessionAlert } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState('login');
-  const [email, setEmail] = useState('client@legalconnect.in');
-  const [password, setPassword] = useState('Demo@1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [role, setRole] = useState('Client');
   const [city, setCity] = useState('Bengaluru');
@@ -31,19 +31,6 @@ export default function LoginPage() {
         mode === 'login'
           ? await login(email, password)
           : await register({ name, email, password, role, city, barEnrolmentNumber });
-      routeByRole(user.role);
-    } catch (err) {
-      setError(err.response?.data?.error || err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleQuickDemo = async (personaEmail) => {
-    setError('');
-    setLoading(true);
-    try {
-      const user = await switchDemoRole(personaEmail);
       routeByRole(user.role);
     } catch (err) {
       setError(err.response?.data?.error || err.message);
@@ -178,38 +165,6 @@ export default function LoginPage() {
             {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
         </form>
-
-        <div className="border-t border-slate-200 pt-4 space-y-2">
-          <p className="text-[11px] font-semibold text-slate-500 uppercase text-center">
-            Instant Demo Personas (Password: Demo@1234)
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={() => handleQuickDemo('client@legalconnect.in')}
-              className="border border-slate-300 hover:bg-slate-50 text-xs py-2 rounded-lg font-medium"
-            >
-              Client (Aarav)
-            </button>
-            <button
-              onClick={() => handleQuickDemo('advocate.a@legalconnect.in')}
-              className="border border-slate-300 hover:bg-slate-50 text-xs py-2 rounded-lg font-medium"
-            >
-              Advocate A (Meera)
-            </button>
-            <button
-              onClick={() => handleQuickDemo('advocate.b@legalconnect.in')}
-              className="border border-slate-300 hover:bg-slate-50 text-xs py-2 rounded-lg font-medium"
-            >
-              Advocate B (Rohan)
-            </button>
-            <button
-              onClick={() => handleQuickDemo('io.police@legalconnect.in')}
-              className="border border-slate-300 hover:bg-slate-50 text-xs py-2 rounded-lg font-medium"
-            >
-              Police IO (Rajesh)
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );
