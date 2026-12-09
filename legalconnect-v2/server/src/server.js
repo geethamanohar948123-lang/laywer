@@ -6,6 +6,7 @@ const { connectDB } = require('./config/db');
 const { apiLimiter } = require('./middleware/rateLimiter');
 const { startSlaScheduler } = require('./services/slaScheduler');
 const { verifyAuditChain } = require('./services/auditService');
+const { checkSupabaseConnection, syncCoreToSupabase } = require('./services/supabaseSyncService');
 const { seedDatabase } = require('./seed');
 
 const authRoutes = require('./routes/authRoutes');
@@ -40,12 +41,25 @@ app.use('/api', apiLimiter);
 // Zero public /uploads static route — all evidence is served via 5-minute HMAC signed tokens.
 
 app.get('/api/health', async (req, res) => {
-  const auditIntegrity = await verifyAuditChain();
+  const [auditIntegrity, supabaseStatus] = await Promise.all([
+    verifyAuditChain(),
+    checkSupabaseConnection(),
+  ]);
   res.json({
     status: 'ok',
     service: 'LegalConnect v2.0 API',
     auditChain: auditIntegrity,
+    supabase: supabaseStatus,
   });
+});
+
+app.post('/api/supabase/sync', async (req, res) => {
+  try {
+    const result = await syncCoreToSupabase();
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.use('/api/auth', authRoutes);

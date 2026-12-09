@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { getSupabaseAdmin, getSupabaseBucket, isSupabaseConfigured } = require('./supabase');
 
 // Private encrypted storage directory (NEVER exposed as static express route)
 const PRIVATE_STORAGE_DIR = path.resolve(__dirname, '../../private_vault');
@@ -26,6 +27,16 @@ function saveEncryptedObject(storageKey, buffer) {
   const safeName = path.basename(storageKey).replace(/[^a-zA-Z0-9._-]/g, '_');
   const fullPath = path.join(PRIVATE_STORAGE_DIR, safeName);
   fs.writeFileSync(fullPath, payload);
+
+  // Mirror encrypted blob to private Supabase Storage bucket if configured
+  if (isSupabaseConfigured() && process.env.USE_SUPABASE_STORAGE === 'true') {
+    const supabase = getSupabaseAdmin();
+    supabase.storage
+      .from(getSupabaseBucket())
+      .upload(safeName, payload, { contentType: 'application/octet-stream', upsert: true })
+      .catch((err) => console.warn('[Supabase Storage] Upload warning:', err.message));
+  }
+
   return safeName;
 }
 
