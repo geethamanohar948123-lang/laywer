@@ -60,8 +60,31 @@ async function getDashboard(req, res) {
         partiesInvolved: a.caseId.structuredFacts?.partiesInvolved || [],
       }));
 
+    // Also include unassigned open cases (status: DRAFT, activeLawyerId: null) so advocates can pick them up
+    const openCasesRaw = await Case.find({ status: 'DRAFT', activeLawyerId: null })
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .lean();
+
+    const openRequests = openCasesRaw.map((c) => ({
+      assignmentId: null,
+      isOpenPool: true,
+      caseId: c._id,
+      systemCaseId: c.systemCaseId,
+      title: c.title,
+      category: c.category,
+      city: c.city,
+      incidentDate: c.incidentDate,
+      applicableRegime: c.applicableRegime,
+      slaDeadline: c.slaDeadline,
+      slaBreached: false,
+      anonymizedSummary: c.structuredFacts?.summary || c.rawNarrative?.slice(0, 180) || '',
+      partiesInvolved: c.structuredFacts?.partiesInvolved || [],
+    }));
+
     res.json({
       incomingRequests,
+      openRequests,
       activeCases,
       pendingNocs,
       upcomingHearings,
@@ -75,11 +98,41 @@ async function respondToRequest(req, res) {
   try {
     const { decision, conflictCheckConfirmed } = req.body;
     const caseDoc = req.caseDoc;
-    const assignment = await CaseAssignment.findOne({
+    let assignment = await CaseAssignment.findOne({
       caseId: caseDoc._id,
       lawyerId: req.user._id,
       status: 'PENDING',
     });
+
+    // Support claiming an open unassigned DRAFT case directly
+    if (!assignment && caseDoc.status === 'DRAFT' && !caseDoc.activeLawyerId && decision === 'ACCEPT') {
+      if (!conflictCheckConfirmed) {
+        return res.status(400).json({ error: 'Conflict-of-interest check must be confirmed before accepting' });
+      }
+      assignment = await CaseAssignment.create({
+        caseId: caseDoc._id,
+        lawyerId: req.user._id,
+        assignedByClientId: caseDoc.clientId,
+        status: 'ACCEPTED',
+        conflictCheckConfirmed: true,
+        acceptedAt: new Date(),
+      });
+      caseDoc.status = 'ACTIVE';
+      caseDoc.activeLawyerId = req.user._id;
+      await caseDoc.save();
+
+      await appendAuditEvent({
+        caseId: caseDoc._id,
+        actorUserId: req.user._id,
+        actorRole: req.user.role,
+        action: 'LAWYER_CLAIMED_AND_ACCEPTED_OPEN_CASE',
+        resourceType: 'CaseAssignment',
+        resourceId: assignment._id,
+      });
+
+      return res.json({ assignment, case: caseDoc });
+    }
+
     if (!assignment) {
       return res.status(404).json({ error: 'Pending assignment not found' });
     }

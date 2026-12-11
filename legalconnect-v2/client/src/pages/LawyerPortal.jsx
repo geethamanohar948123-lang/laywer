@@ -52,6 +52,11 @@ export default function LawyerPortal() {
     setTab('workspace');
   };
 
+  const totalPendingCount =
+    (dashboard?.incomingRequests?.length || 0) +
+    (dashboard?.openRequests?.length || 0) +
+    (dashboard?.pendingNocs?.length || 0);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -72,6 +77,11 @@ export default function LawyerPortal() {
             }`}
           >
             <Inbox className="w-4 h-4" /> {t.lawyer.incomingRequests}
+            {totalPendingCount > 0 && (
+              <span className="ml-1 bg-amber-500 text-slate-950 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                {totalPendingCount}
+              </span>
+            )}
           </button>
           <button
             onClick={() => setTab('workspace')}
@@ -103,8 +113,10 @@ export default function LawyerPortal() {
       {tab === 'requests' && (
         <IncomingRequests
           incomingRequests={dashboard?.incomingRequests}
+          openRequests={dashboard?.openRequests}
           pendingNocs={dashboard?.pendingNocs}
           onRefresh={loadDashboard}
+          onCaseAccepted={openCase}
         />
       )}
 

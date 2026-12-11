@@ -53,6 +53,12 @@ async function authorizeCaseAccess(req, res, next) {
         req.lawyerAssignmentStatus = assignment.status;
         return next();
       }
+      // Allow advocate to claim/accept an open unassigned DRAFT case via /respond
+      if (foundCase.status === 'DRAFT' && !foundCase.activeLawyerId && req.path.endsWith('/respond')) {
+        req.caseDoc = foundCase;
+        req.isActiveLawyer = false;
+        return next();
+      }
       return res.status(403).json({ error: 'IDOR Protection: Case is not assigned to you' });
     }
 

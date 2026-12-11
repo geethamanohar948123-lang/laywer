@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { CheckCircle2, XCircle, ShieldCheck, ArrowRightLeft } from 'lucide-react';
 import api from '../../services/api';
 
-export default function IncomingRequests({ incomingRequests = [], pendingNocs = [], onRefresh }) {
+export default function IncomingRequests({
+  incomingRequests = [],
+  openRequests = [],
+  pendingNocs = [],
+  onRefresh,
+  onCaseAccepted,
+}) {
   const [conflictConfirmed, setConflictConfirmed] = useState({});
   const [loadingId, setLoadingId] = useState('');
   const [error, setError] = useState('');
@@ -15,7 +21,10 @@ export default function IncomingRequests({ incomingRequests = [], pendingNocs = 
         decision,
         conflictCheckConfirmed: Boolean(conflictConfirmed[caseId]),
       });
-      onRefresh();
+      await onRefresh();
+      if (decision === 'ACCEPT' && onCaseAccepted) {
+        onCaseAccepted(caseId);
+      }
     } catch (err) {
       setError(err.response?.data?.error || err.message);
     } finally {
@@ -39,8 +48,25 @@ export default function IncomingRequests({ incomingRequests = [], pendingNocs = 
     }
   };
 
+  const allRequests = [
+    ...incomingRequests.map((r) => ({ ...r, isOpenPool: false })),
+    ...openRequests.map((r) => ({ ...r, isOpenPool: true })),
+  ];
+
   return (
     <div className="space-y-6">
+      <div className="bg-slate-900 text-slate-100 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div className="bg-slate-800/80 rounded-lg p-2.5 border border-slate-700">
+          <span className="font-bold text-amber-400">Step 1:</span> Review anonymized case summary & applicable law regime.
+        </div>
+        <div className="bg-slate-800/80 rounded-lg p-2.5 border border-slate-700">
+          <span className="font-bold text-amber-400">Step 2:</span> Confirm no conflict of interest exists with the opposing party.
+        </div>
+        <div className="bg-slate-800/80 rounded-lg p-2.5 border border-slate-700">
+          <span className="font-bold text-emerald-400">Step 3:</span> Click <strong>Accept Case</strong> to activate & open Workspace.
+        </div>
+      </div>
+
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-lg">{error}</div>
       )}
@@ -48,7 +74,7 @@ export default function IncomingRequests({ incomingRequests = [], pendingNocs = 
       <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-900">
-            Incoming Case Requests (Anonymized Conflict-of-Interest Check)
+            Incoming & Open Case Requests (Anonymized Conflict-of-Interest Check)
           </h3>
           <button
             onClick={onRefresh}
@@ -57,11 +83,11 @@ export default function IncomingRequests({ incomingRequests = [], pendingNocs = 
             Refresh Requests
           </button>
         </div>
-        {incomingRequests.length === 0 ? (
-          <p className="text-xs text-slate-500">No pending incoming requests.</p>
+        {allRequests.length === 0 ? (
+          <p className="text-xs text-slate-500">No pending or open requests right now.</p>
         ) : (
           <div className="space-y-3">
-            {incomingRequests.map((req) => (
+            {allRequests.map((req) => (
               <div key={req.caseId} className="border border-slate-200 rounded-lg p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -71,6 +97,15 @@ export default function IncomingRequests({ incomingRequests = [], pendingNocs = 
                     <span className="text-xs font-semibold text-slate-800">{req.category}</span>
                     <span className="text-[11px] font-mono bg-slate-900 text-amber-300 px-2 py-0.5 rounded">
                       {req.applicableRegime}
+                    </span>
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                        req.isOpenPool
+                          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                          : 'bg-amber-50 text-amber-800 border-amber-200'
+                      }`}
+                    >
+                      {req.isOpenPool ? 'Open Unassigned Case' : 'Direct Request'}
                     </span>
                   </div>
                   <span className="text-[11px] text-slate-500">
@@ -100,15 +135,18 @@ export default function IncomingRequests({ incomingRequests = [], pendingNocs = 
                     onClick={() => handleRespond(req.caseId, 'ACCEPT')}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-1.5 rounded-lg flex items-center gap-1.5"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Accept Case
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {loadingId === req.caseId ? 'Accepting...' : 'Accept Case & Open Workspace'}
                   </button>
-                  <button
-                    disabled={loadingId === req.caseId}
-                    onClick={() => handleRespond(req.caseId, 'DECLINE')}
-                    className="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-4 py-1.5 rounded-lg flex items-center gap-1.5"
-                  >
-                    <XCircle className="w-3.5 h-3.5" /> Decline
-                  </button>
+                  {!req.isOpenPool && (
+                    <button
+                      disabled={loadingId === req.caseId}
+                      onClick={() => handleRespond(req.caseId, 'DECLINE')}
+                      className="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-4 py-1.5 rounded-lg flex items-center gap-1.5"
+                    >
+                      <XCircle className="w-3.5 h-3.5" /> Decline
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

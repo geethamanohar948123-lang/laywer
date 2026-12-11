@@ -2,8 +2,9 @@ import React from 'react';
 import { Bell, Calendar, ArrowRightLeft, Briefcase, AlertTriangle } from 'lucide-react';
 
 export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests }) {
-  const { incomingRequests = [], activeCases = [], pendingNocs = [], upcomingHearings = [] } = dashboard || {};
+  const { incomingRequests = [], openRequests = [], activeCases = [], pendingNocs = [], upcomingHearings = [] } = dashboard || {};
   const slaBreaches = incomingRequests.filter((r) => r.slaBreached).length;
+  const totalRequests = incomingRequests.length + openRequests.length;
 
   return (
     <div className="space-y-5">
@@ -16,7 +17,7 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
             <span>Pending Requests</span>
             <Bell className="w-4 h-4 text-amber-500" />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1">{incomingRequests.length}</div>
+          <div className="text-2xl font-bold text-slate-900 mt-1">{totalRequests}</div>
           <p className="text-[11px] text-slate-500 mt-1">
             {slaBreaches > 0 ? (
               <span className="text-red-600 font-semibold">{slaBreaches} SLA Breached!</span>
