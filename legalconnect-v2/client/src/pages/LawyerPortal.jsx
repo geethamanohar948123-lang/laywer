@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { LayoutDashboard, Inbox, Briefcase, Archive, Eye } from 'lucide-react';
+import { LayoutDashboard, Inbox, Briefcase, Archive, Eye, Video } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCaseSync } from '../context/CaseContext';
 import CommandDashboard from '../components/lawyer/CommandDashboard';
 import IncomingRequests from '../components/lawyer/IncomingRequests';
+import OnlineConsultations from '../components/lawyer/OnlineConsultations';
 import RagStatutoryPanel from '../components/lawyer/RagStatutoryPanel';
 import RecordedSections from '../components/lawyer/RecordedSections';
 import PrivateNotebook from '../components/lawyer/PrivateNotebook';
@@ -70,6 +71,9 @@ export default function LawyerPortal() {
     (dashboard?.openRequests?.length || 0) +
     (dashboard?.pendingNocs?.length || 0);
 
+  const pendingConsultationsCount =
+    (dashboard?.consultations || []).filter((c) => c.status === 'REQUESTED').length;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-lg border border-slate-800 flex flex-wrap items-center justify-between gap-4">
@@ -98,6 +102,19 @@ export default function LawyerPortal() {
             {totalPendingCount > 0 && (
               <span className="ml-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                 {totalPendingCount}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => setTab('consultations')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              tab === 'consultations' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+            }`}
+          >
+            <Video className="w-4 h-4" /> Online Consultations
+            {pendingConsultationsCount > 0 && (
+              <span className="ml-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                {pendingConsultationsCount}
               </span>
             )}
           </button>
@@ -142,6 +159,16 @@ export default function LawyerPortal() {
             triggerSync('LAWYER_RESPONDED');
           }}
           onCaseAccepted={openCase}
+        />
+      )}
+
+      {tab === 'consultations' && (
+        <OnlineConsultations
+          consultations={dashboard?.consultations}
+          onRefresh={() => {
+            loadDashboard();
+            triggerSync('LAWYER_CONSULTATION_UPDATED');
+          }}
         />
       )}
 
