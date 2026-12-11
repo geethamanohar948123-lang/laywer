@@ -26,7 +26,7 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
 
   const handleDownloadBrief = () => {
     const lines = [
-      `LEGALCONNECT v2.0 — CLIENT CASE BRIEF`,
+      `VAKILSAB — CLIENT CASE BRIEF`,
       `System Case ID: ${c.systemCaseId}`,
       `Title: ${c.title}`,
       `Category: ${c.category} | City: ${c.city}`,

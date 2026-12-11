@@ -47,7 +47,7 @@ app.get('/api/health', async (req, res) => {
   ]);
   res.json({
     status: 'ok',
-    service: 'LegalConnect v2.0 API',
+    service: 'Vakilsab API',
     auditChain: auditIntegrity,
     supabase: supabaseStatus,
   });
@@ -85,7 +85,7 @@ async function start() {
   }
   startSlaScheduler();
   app.listen(PORT, () => {
-    console.log(`[Server] LegalConnect v2.0 running on http://localhost:${PORT}`);
+    console.log(`[Server] Vakilsab running on http://localhost:${PORT}`);
   });
 }
 

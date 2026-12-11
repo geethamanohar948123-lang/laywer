@@ -1,4 +1,4 @@
-# LegalConnect v2.0 — Intelligent Legal Case & Evidence Coordination Platform
+# Vakilsab — Intelligent Legal Case & Evidence Coordination Platform
 
 > **An independent, zero-trust legal coordination platform for the Indian legal ecosystem** — connecting **Clients**, **Advocates**, and **Investigation Officers (Police IO)** with cryptographic evidence integrity, Bar Council of India (BCI) Rule 36 neutrality, and automated 2024 Transitional Law (BNS / BNSS / BSA vs. IPC / CrPC / IEA) statutory mapping.
 

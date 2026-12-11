@@ -46,7 +46,7 @@ export default function LoginPage() {
           <div className="inline-flex p-3 bg-slate-900 rounded-xl text-amber-400 mb-1">
             <Scale className="w-7 h-7" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900">Sign in to LegalConnect v2.0</h2>
+          <h2 className="text-xl font-bold text-slate-900">Sign in to Vakilsab</h2>
           <p className="text-xs text-slate-500">
             Role-based access for Clients, Advocates, and Investigation Officers
           </p>
