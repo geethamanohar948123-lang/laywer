@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LayoutDashboard, Inbox, Briefcase, Archive, Eye } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useCaseSync } from '../context/CaseContext';
 import CommandDashboard from '../components/lawyer/CommandDashboard';
 import IncomingRequests from '../components/lawyer/IncomingRequests';
 import RagStatutoryPanel from '../components/lawyer/RagStatutoryPanel';
@@ -15,6 +16,7 @@ import AuditTimeline from '../components/common/AuditTimeline';
 
 export default function LawyerPortal() {
   const { t } = useAuth();
+  const { refreshTick, triggerSync } = useCaseSync();
   const [tab, setTab] = useState('dashboard');
   const [dashboard, setDashboard] = useState(null);
   const [activeCaseId, setActiveCaseId] = useState(null);
@@ -36,10 +38,21 @@ export default function LawyerPortal() {
   };
 
   useEffect(() => {
-    if (tab === 'dashboard' || tab === 'requests') {
-      loadDashboard();
+    loadDashboard();
+    if (activeCaseId && tab === 'workspace') {
+      loadWorkspace(activeCaseId);
     }
-  }, [tab]);
+  }, [tab, refreshTick]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      loadDashboard();
+      if (activeCaseId && tab === 'workspace') {
+        loadWorkspace(activeCaseId);
+      }
+    }, 8000);
+    return () => clearInterval(timer);
+  }, [tab, activeCaseId]);
 
   useEffect(() => {
     if (activeCaseId && tab === 'workspace') {
@@ -115,7 +128,10 @@ export default function LawyerPortal() {
           incomingRequests={dashboard?.incomingRequests}
           openRequests={dashboard?.openRequests}
           pendingNocs={dashboard?.pendingNocs}
-          onRefresh={loadDashboard}
+          onRefresh={() => {
+            loadDashboard();
+            triggerSync('LAWYER_RESPONDED');
+          }}
           onCaseAccepted={openCase}
         />
       )}

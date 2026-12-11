@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { FolderKanban, PlusCircle, Users, LifeBuoy } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useCaseSync } from '../context/CaseContext';
 import LawyerDiscovery from '../components/client/LawyerDiscovery';
 import SmartCaseForm from '../components/client/SmartCaseForm';
 import CaseProgressTracker from '../components/client/CaseProgressTracker';
@@ -9,6 +10,7 @@ import ComplaintCenter from '../components/client/ComplaintCenter';
 
 export default function ClientPortal() {
   const { t } = useAuth();
+  const { refreshTick, triggerSync } = useCaseSync();
   const [tab, setTab] = useState('cases');
   const [cases, setCases] = useState([]);
   const [selectedCaseId, setSelectedCaseId] = useState(null);
@@ -32,7 +34,18 @@ export default function ClientPortal() {
 
   useEffect(() => {
     loadCases();
-  }, []);
+    if (selectedCaseId) {
+      loadCaseDetail(selectedCaseId);
+    }
+  }, [refreshTick]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      loadCases();
+      if (selectedCaseId) loadCaseDetail(selectedCaseId);
+    }, 8000);
+    return () => clearInterval(timer);
+  }, [selectedCaseId]);
 
   useEffect(() => {
     if (selectedCaseId) {
@@ -97,6 +110,7 @@ export default function ClientPortal() {
             loadCases();
             setSelectedCaseId(newCase._id);
             setTab('cases');
+            triggerSync('CASE_CREATED');
           }}
         />
       )}
@@ -127,7 +141,10 @@ export default function ClientPortal() {
           <div className="lg:col-span-3">
             <CaseProgressTracker
               detail={caseDetail}
-              onRefresh={() => loadCaseDetail(selectedCaseId)}
+              onRefresh={() => {
+                loadCaseDetail(selectedCaseId);
+                triggerSync('CLIENT_CASE_UPDATED');
+              }}
             />
           </div>
         </div>

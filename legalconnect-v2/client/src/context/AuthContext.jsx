@@ -12,7 +12,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem('lc_user');
+      const saved = sessionStorage.getItem('lc_user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -30,9 +30,9 @@ export function AuthProvider({ children }) {
   };
 
   const persistSession = (data) => {
-    localStorage.setItem('lc_access_token', data.accessToken);
-    localStorage.setItem('lc_refresh_token', data.refreshToken);
-    localStorage.setItem('lc_user', JSON.stringify(data.user));
+    sessionStorage.setItem('lc_access_token', data.accessToken);
+    sessionStorage.setItem('lc_refresh_token', data.refreshToken);
+    sessionStorage.setItem('lc_user', JSON.stringify(data.user));
     setUser(data.user);
     setSessionAlert('');
   };
@@ -72,14 +72,14 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
-      const refreshToken = localStorage.getItem('lc_refresh_token');
+      const refreshToken = sessionStorage.getItem('lc_refresh_token');
       await api.post('/auth/logout', { refreshToken });
     } catch {
       // ignore
     }
-    localStorage.removeItem('lc_access_token');
-    localStorage.removeItem('lc_refresh_token');
-    localStorage.removeItem('lc_user');
+    sessionStorage.removeItem('lc_access_token');
+    sessionStorage.removeItem('lc_refresh_token');
+    sessionStorage.removeItem('lc_user');
     setUser(null);
   }, []);
 

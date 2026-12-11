@@ -10,7 +10,11 @@ function determineApplicableRegime(incidentDate) {
   return dt >= TRANSITION_CUTOFF ? 'NEW_CRIMINAL_LAWS_2023' : 'LEGACY_IPC_CRPC_IEA';
 }
 
+let cachedCorpus = null;
+let ragDownUntil = 0;
+
 function loadLocalCorpus() {
+  if (cachedCorpus) return cachedCorpus;
   const corpusDir = path.resolve(__dirname, '../../../rag-engine/corpus');
   if (!fs.existsSync(corpusDir)) return [];
   const files = fs.readdirSync(corpusDir).filter((f) => f.endsWith('.json'));
@@ -23,12 +27,13 @@ function loadLocalCorpus() {
       // ignore malformed json
     }
   }
-  return all;
+  cachedCorpus = all;
+  return cachedCorpus;
 }
 
 /**
- * Calls Python RAG engine first; if unavailable, runs Gemini API or grounded local corpus retrieval
- * strictly respecting the incidentDate transitional law filter.
+ * Calls Python RAG engine if RAG_ENGINE_URL is explicitly configured (with 1.2s timeout + 60s circuit breaker);
+ * otherwise runs instant in-memory bare-act corpus retrieval strictly respecting incidentDate.
  */
 async function runStatutoryRagAnalysis({ narrative, incidentDate, category = '', language = 'en' }) {
   const regime = determineApplicableRegime(incidentDate);
@@ -37,21 +42,23 @@ async function runStatutoryRagAnalysis({ narrative, incidentDate, category = '',
       ? 'Incident >= 2024-07-01: Applying BNS / BNSS / BSA 2023 + Special Acts'
       : 'Incident < 2024-07-01: Applying Legacy IPC / CrPC / Indian Evidence Act + Special Acts';
 
-  const ragUrl = process.env.RAG_ENGINE_URL || 'http://127.0.0.1:8000';
-  try {
-    const res = await axios.post(
-      `${ragUrl}/analyze`,
-      {
-        narrative,
-        incident_date: new Date(incidentDate).toISOString().slice(0, 10),
-        category,
-        language,
-      },
-      { timeout: 4500 }
-    );
-    return res.data;
-  } catch {
-    // Fallback to local bare-act corpus + optional Gemini REST call
+  const ragUrl = process.env.RAG_ENGINE_URL;
+  if (ragUrl && Date.now() > ragDownUntil) {
+    try {
+      const res = await axios.post(
+        `${ragUrl}/analyze`,
+        {
+          narrative,
+          incident_date: new Date(incidentDate).toISOString().slice(0, 10),
+          category,
+          language,
+        },
+        { timeout: 1200 }
+      );
+      return res.data;
+    } catch {
+      ragDownUntil = Date.now() + 60 * 1000;
+    }
   }
 
   const corpus = loadLocalCorpus().filter(

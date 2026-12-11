@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Shield, FileSearch, Eye } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useCaseSync } from '../context/CaseContext';
 import CaseLookupBar from '../components/police/CaseLookupBar';
 import EvidencePublisher from '../components/police/EvidencePublisher';
 import OcrReviewDrawer from '../components/police/OcrReviewDrawer';
@@ -10,13 +11,16 @@ import SecureDocViewer from '../components/common/SecureDocViewer';
 
 export default function PolicePortal() {
   const { t } = useAuth();
+  const { refreshTick, triggerSync } = useCaseSync();
   const [cases, setCases] = useState([]);
+  const [lastQuery, setLastQuery] = useState('');
   const [selectedCase, setSelectedCase] = useState(null);
   const [records, setRecords] = useState([]);
   const [ocrRecord, setOcrRecord] = useState(null);
   const [viewingRecord, setViewingRecord] = useState(null);
 
   const handleLookup = async (query = '') => {
+    setLastQuery(query);
     const { data } = await api.get('/police/cases/lookup', { params: { query } });
     const list = data.cases || [];
     setCases(list);
@@ -32,8 +36,19 @@ export default function PolicePortal() {
   };
 
   useEffect(() => {
-    handleLookup('');
-  }, []);
+    handleLookup(lastQuery);
+    if (selectedCase?._id) {
+      selectCase(selectedCase._id);
+    }
+  }, [refreshTick]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      handleLookup(lastQuery);
+      if (selectedCase?._id) selectCase(selectedCase._id);
+    }, 8000);
+    return () => clearInterval(timer);
+  }, [lastQuery, selectedCase?._id]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
@@ -73,7 +88,10 @@ export default function PolicePortal() {
             <>
               <EvidencePublisher
                 caseDoc={selectedCase}
-                onPublished={() => selectCase(selectedCase._id)}
+                onPublished={() => {
+                  selectCase(selectedCase._id);
+                  triggerSync('IO_EVIDENCE_PUBLISHED');
+                }}
               />
 
               <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">

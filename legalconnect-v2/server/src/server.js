@@ -40,11 +40,16 @@ app.use('/api', apiLimiter);
 
 // Zero public /uploads static route — all evidence is served via 5-minute HMAC signed tokens.
 
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', service: 'Vakilsab API', health: '/api/health' });
+});
+
 app.get('/api/health', async (req, res) => {
-  const [auditIntegrity, supabaseStatus] = await Promise.all([
-    verifyAuditChain(),
-    checkSupabaseConnection(),
-  ]);
+  const fullCheck = req.query.full === 'true';
+  const auditIntegrity = await verifyAuditChain();
+  const supabaseStatus = fullCheck
+    ? await checkSupabaseConnection()
+    : { configured: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) };
   res.json({
     status: 'ok',
     service: 'Vakilsab API',
