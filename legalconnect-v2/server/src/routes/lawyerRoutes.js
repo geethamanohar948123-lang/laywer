@@ -15,6 +15,8 @@ const {
   respondToNoc,
   getAdvocateHistory,
   updateConsultationStatus,
+  getMyProfile,
+  updateMyProfile,
 } = require('../controllers/lawyerController');
 
 const router = express.Router();
@@ -22,6 +24,8 @@ const router = express.Router();
 router.use(authenticate, requireRole('Lawyer'));
 
 router.get('/dashboard', getDashboard);
+router.get('/profile', getMyProfile);
+router.put('/profile', updateMyProfile);
 router.get('/history', getAdvocateHistory);
 router.post('/cases/:caseId/respond', authorizeCaseAccess, respondToRequest);
 router.get('/cases/:caseId', authorizeCaseAccess, getCaseWorkspace);

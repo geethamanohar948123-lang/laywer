@@ -1,5 +1,6 @@
 const Case = require('../models/Case');
 const CaseAssignment = require('../models/CaseAssignment');
+const LawyerProfile = require('../models/LawyerProfile');
 const PoliceRecord = require('../models/PoliceRecord');
 const CourtReport = require('../models/CourtReport');
 const LawyerNote = require('../models/LawyerNote');
@@ -553,6 +554,81 @@ async function updateConsultationStatus(req, res) {
   }
 }
 
+async function getMyProfile(req, res) {
+  try {
+    let profile = await LawyerProfile.findOne({ userId: req.user._id }).lean();
+    if (!profile) {
+      profile = await LawyerProfile.create({
+        userId: req.user._id,
+        barEnrolmentNumber: `BAR/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`,
+        barEnrolmentYear: new Date().getFullYear(),
+        practiceCategories: ['Criminal Defense'],
+        city: req.user.city || 'Bengaluru',
+        languages: ['English'],
+      });
+    }
+    res.json({ profile, user: { name: req.user.name, email: req.user.email, city: req.user.city } });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+async function updateMyProfile(req, res) {
+  try {
+    const {
+      profilePic,
+      specialization,
+      practiceCategories,
+      courtsPracticing,
+      languages,
+      city,
+      availabilityStatus,
+      barEnrolmentNumber,
+      barEnrolmentYear,
+      stateBarCouncil,
+    } = req.body;
+
+    if (profilePic && String(profilePic).length > 2 * 1024 * 1024) {
+      return res.status(400).json({ error: 'Profile image is too large (max 2MB)' });
+    }
+
+    const update = {};
+    if (profilePic !== undefined) update.profilePic = profilePic;
+    if (specialization !== undefined) update.specialization = String(specialization).trim();
+    if (Array.isArray(practiceCategories) && practiceCategories.length > 0) {
+      update.practiceCategories = practiceCategories;
+    }
+    if (Array.isArray(courtsPracticing)) update.courtsPracticing = courtsPracticing;
+    if (Array.isArray(languages) && languages.length > 0) update.languages = languages;
+    if (city) update.city = city.trim();
+    if (availabilityStatus) update.availabilityStatus = availabilityStatus;
+    if (barEnrolmentNumber) update.barEnrolmentNumber = barEnrolmentNumber.trim();
+    if (barEnrolmentYear) update.barEnrolmentYear = Number(barEnrolmentYear);
+    if (stateBarCouncil) update.stateBarCouncil = stateBarCouncil.trim();
+
+    const profile = await LawyerProfile.findOneAndUpdate(
+      { userId: req.user._id },
+      { $set: update },
+      { new: true }
+    );
+    if (!profile) {
+      return res.status(404).json({ error: 'Advocate profile not found' });
+    }
+
+    await appendAuditEvent({
+      actorUserId: req.user._id,
+      actorRole: req.user.role,
+      action: 'LAWYER_PROFILE_UPDATED',
+      resourceType: 'LawyerProfile',
+      resourceId: profile._id,
+    });
+
+    res.json({ profile });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
 module.exports = {
   getDashboard,
   respondToRequest,
@@ -567,4 +643,6 @@ module.exports = {
   respondToNoc,
   getAdvocateHistory,
   updateConsultationStatus,
+  getMyProfile,
+  updateMyProfile,
 };

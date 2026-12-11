@@ -43,6 +43,8 @@ async function discoverLawyers(req, res) {
         barEnrolmentYear: p.barEnrolmentYear,
         stateBarCouncil: p.stateBarCouncil,
         practiceCategories: p.practiceCategories,
+        specialization: p.specialization || '',
+        profilePic: p.profilePic || '',
         city: p.city,
         courtsPracticing: p.courtsPracticing,
         languages: p.languages,

@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { LayoutDashboard, Inbox, Briefcase, Archive, Eye, Video } from 'lucide-react';
+import { LayoutDashboard, Inbox, Briefcase, Archive, Eye, Video, UserCog } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCaseSync } from '../context/CaseContext';
 import CommandDashboard from '../components/lawyer/CommandDashboard';
 import IncomingRequests from '../components/lawyer/IncomingRequests';
 import OnlineConsultations from '../components/lawyer/OnlineConsultations';
+import AdvocateProfile from '../components/lawyer/AdvocateProfile';
 import RagStatutoryPanel from '../components/lawyer/RagStatutoryPanel';
 import RecordedSections from '../components/lawyer/RecordedSections';
 import PrivateNotebook from '../components/lawyer/PrivateNotebook';
@@ -127,6 +128,14 @@ export default function LawyerPortal() {
             <Briefcase className="w-4 h-4" /> {t.lawyer.myCase}
           </button>
           <button
+            onClick={() => setTab('profile')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              tab === 'profile' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+            }`}
+          >
+            <UserCog className="w-4 h-4" /> My Profile
+          </button>
+          <button
             onClick={() => setTab('history')}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
               tab === 'history' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
@@ -170,6 +179,10 @@ export default function LawyerPortal() {
             triggerSync('LAWYER_CONSULTATION_UPDATED');
           }}
         />
+      )}
+
+      {tab === 'profile' && (
+        <AdvocateProfile onUpdated={() => triggerSync('LAWYER_PROFILE_UPDATED')} />
       )}
 
       {tab === 'history' && <AdvocateHistory onOpenCase={openCase} />}

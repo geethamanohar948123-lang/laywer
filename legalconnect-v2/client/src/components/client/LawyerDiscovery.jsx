@@ -119,14 +119,33 @@ export default function LawyerDiscovery({ selectedLawyerId, onSelectLawyer, case
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-900">{lawyer.name}</h4>
-                      <p className="text-[11px] font-mono text-slate-500">
-                        {lawyer.barEnrolmentNumber} • Enrolled {lawyer.barEnrolmentYear}
-                      </p>
+                    <div className="flex items-center gap-2.5">
+                      {lawyer.profilePic ? (
+                        <img
+                          src={lawyer.profilePic}
+                          alt={lawyer.name}
+                          className="w-11 h-11 rounded-xl object-cover border border-slate-300 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-11 h-11 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center shrink-0 font-bold text-sm">
+                          {lawyer.name?.charAt(0) || 'A'}
+                        </div>
+                      )}
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-900">{lawyer.name}</h4>
+                        <p className="text-[11px] font-mono text-slate-500">
+                          {lawyer.barEnrolmentNumber} • Enrolled {lawyer.barEnrolmentYear}
+                        </p>
+                      </div>
                     </div>
                     <Scale className="w-4 h-4 text-slate-400 shrink-0" />
                   </div>
+
+                  {lawyer.specialization && (
+                    <p className="text-xs font-medium text-indigo-800 bg-indigo-50 border border-indigo-100 rounded-lg px-2.5 py-1.5">
+                      {lawyer.specialization}
+                    </p>
+                  )}
 
                   <p className="text-xs text-slate-600">
                     {lawyer.stateBarCouncil} • {lawyer.city}
@@ -199,12 +218,31 @@ export default function LawyerDiscovery({ selectedLawyerId, onSelectLawyer, case
               </button>
             </div>
             <div className="p-5 space-y-3 text-xs">
-              <div>
-                <h4 className="text-base font-bold text-slate-900">{briefLawyer.name}</h4>
-                <p className="font-mono text-slate-500">
-                  Bar Enrolment: {briefLawyer.barEnrolmentNumber} (Enrolled {briefLawyer.barEnrolmentYear})
-                </p>
+              <div className="flex items-center gap-3">
+                {briefLawyer.profilePic ? (
+                  <img
+                    src={briefLawyer.profilePic}
+                    alt={briefLawyer.name}
+                    className="w-14 h-14 rounded-2xl object-cover border border-slate-300 shrink-0"
+                  />
+                ) : (
+                  <div className="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center shrink-0 font-bold text-lg">
+                    {briefLawyer.name?.charAt(0) || 'A'}
+                  </div>
+                )}
+                <div>
+                  <h4 className="text-base font-bold text-slate-900">{briefLawyer.name}</h4>
+                  <p className="font-mono text-slate-500">
+                    Bar Enrolment: {briefLawyer.barEnrolmentNumber} (Enrolled {briefLawyer.barEnrolmentYear})
+                  </p>
+                </div>
               </div>
+              {briefLawyer.specialization && (
+                <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-2.5 text-indigo-900">
+                  <span className="font-semibold block text-[11px] uppercase text-indigo-700">Specification</span>
+                  {briefLawyer.specialization}
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
                 <div>
                   <span className="text-slate-500 block">State Bar Council</span>

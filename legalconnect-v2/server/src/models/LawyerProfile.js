@@ -9,6 +9,8 @@ const lawyerProfileSchema = new mongoose.Schema(
     barEnrolmentYear: { type: Number, required: true },
     stateBarCouncil: { type: String, required: true, default: 'Karnataka State Bar Council' },
     practiceCategories: [{ type: String, required: true }],
+    specialization: { type: String, default: '', trim: true },
+    profilePic: { type: String, default: '' },
     city: { type: String, required: true },
     courtsPracticing: [{ type: String }],
     languages: [{ type: String, required: true }],
