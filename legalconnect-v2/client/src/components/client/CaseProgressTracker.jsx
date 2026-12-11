@@ -141,8 +141,75 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
     window.speechSynthesis.speak(utterance);
   };
 
+  const flowSteps = [
+    {
+      label: '1. Intake & AI Facts',
+      done: true,
+      active: c.status === 'DRAFT',
+      sub: c.applicableRegime === 'NEW_CRIMINAL_LAWS_2023' ? 'BNS / BNSS / BSA' : 'IPC / CrPC / IEA',
+    },
+    {
+      label: '2. 48h SLA & NOC Check',
+      done: ['ACTIVE', 'TRANSFER_PENDING', 'CLOSED'].includes(c.status),
+      active: c.status === 'PENDING_LAWYER_ACCEPTANCE',
+      expired: c.status === 'EXPIRED',
+      sub:
+        c.status === 'EXPIRED'
+          ? 'Expired (Auto-Rejected)'
+          : c.status === 'PENDING_LAWYER_ACCEPTANCE'
+          ? `${slaHoursLeft ?? 48}h left`
+          : 'NOC & Conflict Cleared',
+    },
+    {
+      label: '3. Active Representation',
+      done: c.status === 'CLOSED' || courtReports.length > 0,
+      active: ['ACTIVE', 'TRANSFER_PENDING'].includes(c.status),
+      sub: c.activeLawyerId?.name || 'Awaiting Advocate',
+    },
+    {
+      label: '4. Evidence & Resolution',
+      done: c.status === 'CLOSED' || records.some((r) => r.recordSource === 'IO_VERIFIED'),
+      active: records.length > 0,
+      sub: `${records.length} Record(s)`,
+    },
+  ];
+
   return (
     <div className="space-y-5">
+      {/* Live Process Flow Stepper */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3">
+          Live Case Process Flow
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          {flowSteps.map((st, idx) => (
+            <div
+              key={idx}
+              className={`rounded-xl border p-3 text-xs transition ${
+                st.expired
+                  ? 'bg-red-50 border-red-300 text-red-900'
+                  : st.done
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : st.active
+                  ? 'bg-amber-50 border-amber-300 text-amber-950'
+                  : 'bg-slate-50 border-slate-200 text-slate-500'
+              }`}
+            >
+              <div className="font-bold">{st.label}</div>
+              <div className="text-[11px] mt-0.5 opacity-85">{st.sub}</div>
+            </div>
+          ))}
+        </div>
+        {c.status === 'EXPIRED' && (
+          <div className="mt-3 bg-red-50 border border-red-200 text-red-800 rounded-lg p-3 text-xs flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-red-600" />
+            <span>
+              Your previous advocate request expired after the 48-hour SLA and was automatically rejected & removed from their queue. Select another advocate below to send a new request.
+            </span>
+          </div>
+        )}
+      </div>
+
       {/* Header Summary */}
       <div className="bg-white rounded-xl border border-slate-200 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -166,6 +233,13 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {c.status === 'EXPIRED' && (
+              <span className="text-xs px-3 py-1.5 rounded-lg border bg-red-50 text-red-700 border-red-200 flex items-center gap-1.5 font-semibold">
+                <AlertTriangle className="w-3.5 h-3.5" />
+                48h SLA Expired (Auto-Rejected)
+              </span>
+            )}
+
             {c.status === 'PENDING_LAWYER_ACCEPTANCE' && (
               <span
                 className={`text-xs px-3 py-1.5 rounded-lg border flex items-center gap-1.5 font-medium ${
@@ -193,7 +267,7 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
               <Download className="w-3.5 h-3.5" /> Case Brief
             </button>
 
-            {!c.activeLawyerId && lawyers.length > 0 && (
+            {(!c.activeLawyerId || c.status === 'EXPIRED') && lawyers.length > 0 && (
               <div className="flex items-center gap-1.5">
                 <select
                   value={assignLawyerId}

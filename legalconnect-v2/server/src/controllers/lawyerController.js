@@ -10,9 +10,11 @@ const AuditLog = require('../models/AuditLog');
 const Consultation = require('../models/Consultation');
 const { appendAuditEvent } = require('../services/auditService');
 const { runStatutoryRagAnalysis } = require('../services/ragClientService');
+const { checkSlaBreaches } = require('../services/slaScheduler');
 
 async function getDashboard(req, res) {
   try {
+    await checkSlaBreaches();
     const lawyerId = req.user._id;
     const pendingAssignments = await CaseAssignment.find({ lawyerId, status: 'PENDING' })
       .populate('caseId')
@@ -104,8 +106,12 @@ async function getDashboard(req, res) {
 
 async function respondToRequest(req, res) {
   try {
-    const { decision, conflictCheckConfirmed } = req.body;
+    await checkSlaBreaches();
+    const { decision, conflictCheckConfirmed, nocCleared } = req.body;
     const caseDoc = req.caseDoc;
+    if (caseDoc.status === 'EXPIRED') {
+      return res.status(410).json({ error: 'This 48-hour case request has expired and was automatically rejected.' });
+    }
     let assignment = await CaseAssignment.findOne({
       caseId: caseDoc._id,
       lawyerId: req.user._id,
@@ -114,8 +120,10 @@ async function respondToRequest(req, res) {
 
     // Support claiming an open unassigned DRAFT case directly
     if (!assignment && caseDoc.status === 'DRAFT' && !caseDoc.activeLawyerId && decision === 'ACCEPT') {
-      if (!conflictCheckConfirmed) {
-        return res.status(400).json({ error: 'Conflict-of-interest check must be confirmed before accepting' });
+      if (!conflictCheckConfirmed || !nocCleared) {
+        return res.status(400).json({
+          error: 'Both conflict-of-interest check and NOC/representation consent must be confirmed before accessing client data',
+        });
       }
       assignment = await CaseAssignment.create({
         caseId: caseDoc._id,
@@ -123,6 +131,7 @@ async function respondToRequest(req, res) {
         assignedByClientId: caseDoc.clientId,
         status: 'ACCEPTED',
         conflictCheckConfirmed: true,
+        nocCleared: true,
         acceptedAt: new Date(),
       });
       caseDoc.status = 'ACTIVE';
@@ -146,11 +155,14 @@ async function respondToRequest(req, res) {
     }
 
     if (decision === 'ACCEPT') {
-      if (!conflictCheckConfirmed) {
-        return res.status(400).json({ error: 'Conflict-of-interest check must be confirmed before accepting' });
+      if (!conflictCheckConfirmed || !nocCleared) {
+        return res.status(400).json({
+          error: 'Both conflict-of-interest check and NOC/representation consent must be confirmed before accessing client data',
+        });
       }
       assignment.status = 'ACCEPTED';
       assignment.conflictCheckConfirmed = true;
+      assignment.nocCleared = true;
       assignment.acceptedAt = new Date();
       await assignment.save();
 
@@ -196,6 +208,19 @@ async function respondToRequest(req, res) {
 
 async function getCaseWorkspace(req, res) {
   try {
+    // Enforce NOC / Representation Consent gate before exposing full client data
+    const activeAssignment = await CaseAssignment.findOne({
+      caseId: req.caseDoc._id,
+      lawyerId: req.user._id,
+      status: { $in: ['ACCEPTED', 'TRANSFERRED_OUT', 'COMPLETED'] },
+    }).lean();
+
+    if (!activeAssignment || (activeAssignment.status === 'ACCEPTED' && activeAssignment.nocCleared === false)) {
+      return res.status(403).json({
+        error: 'NOC & Representation Consent required before accessing client case data.',
+      });
+    }
+
     const caseDoc = await Case.findById(req.caseDoc._id)
       .populate('clientId', 'name email city phone')
       .populate('activeLawyerId', 'name email')
@@ -451,6 +476,7 @@ async function respondToNoc(req, res) {
         assignedByClientId: transfer.clientId,
         status: 'ACCEPTED',
         conflictCheckConfirmed: true,
+        nocCleared: true,
         acceptedAt: new Date(),
       });
 

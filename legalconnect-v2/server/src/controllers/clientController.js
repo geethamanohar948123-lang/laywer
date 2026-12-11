@@ -16,6 +16,7 @@ const {
   determineApplicableRegime,
   extractStructuredFacts,
 } = require('../services/ragClientService');
+const { checkSlaBreaches } = require('../services/slaScheduler');
 
 // BCI Rule 36 Compliant Neutral Lawyer Directory
 async function discoverLawyers(req, res) {
@@ -188,6 +189,7 @@ async function assignLawyerToCase(req, res) {
 
 async function getClientCases(req, res) {
   try {
+    await checkSlaBreaches();
     const cases = await Case.find({ clientId: req.user._id })
       .populate('activeLawyerId', 'name email city')
       .sort({ createdAt: -1 })
@@ -381,6 +383,7 @@ async function submitCourtOrderOverride(req, res) {
       assignedByClientId: req.user._id,
       status: 'ACCEPTED',
       conflictCheckConfirmed: true,
+      nocCleared: true,
       acceptedAt: new Date(),
     });
 

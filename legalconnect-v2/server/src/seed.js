@@ -141,6 +141,7 @@ async function seedDatabase() {
     assignedByClientId: client._id,
     status: 'ACCEPTED',
     conflictCheckConfirmed: true,
+    nocCleared: true,
     acceptedAt: new Date('2025-02-16'),
   });
 

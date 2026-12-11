@@ -7,10 +7,11 @@ const caseAssignmentSchema = new mongoose.Schema(
     assignedByClientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     status: {
       type: String,
-      enum: ['PENDING', 'ACCEPTED', 'DECLINED', 'TRANSFERRED_OUT', 'COMPLETED'],
+      enum: ['PENDING', 'ACCEPTED', 'DECLINED', 'EXPIRED', 'TRANSFERRED_OUT', 'COMPLETED'],
       default: 'PENDING',
     },
     conflictCheckConfirmed: { type: Boolean, default: false },
+    nocCleared: { type: Boolean, default: false },
     acceptedAt: { type: Date, default: null },
     endedAt: { type: Date, default: null },
     endReason: { type: String, default: '' },

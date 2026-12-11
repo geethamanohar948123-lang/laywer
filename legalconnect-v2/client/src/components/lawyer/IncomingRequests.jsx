@@ -10,6 +10,7 @@ export default function IncomingRequests({
   onCaseAccepted,
 }) {
   const [conflictConfirmed, setConflictConfirmed] = useState({});
+  const [nocConfirmed, setNocConfirmed] = useState({});
   const [loadingId, setLoadingId] = useState('');
   const [error, setError] = useState('');
 
@@ -20,6 +21,7 @@ export default function IncomingRequests({
       await api.post(`/lawyer/cases/${caseId}/respond`, {
         decision,
         conflictCheckConfirmed: Boolean(conflictConfirmed[caseId]),
+        nocCleared: Boolean(nocConfirmed[caseId]),
       });
       await onRefresh();
       if (decision === 'ACCEPT' && onCaseAccepted) {
@@ -60,7 +62,7 @@ export default function IncomingRequests({
           <span className="font-bold text-amber-400">Step 1:</span> Review anonymized case summary & applicable law regime.
         </div>
         <div className="bg-slate-800/80 rounded-lg p-2.5 border border-slate-700">
-          <span className="font-bold text-amber-400">Step 2:</span> Confirm no conflict of interest exists with the opposing party.
+          <span className="font-bold text-amber-400">Step 2:</span> Confirm Conflict-of-Interest & NOC clearance before accessing client data.
         </div>
         <div className="bg-slate-800/80 rounded-lg p-2.5 border border-slate-700">
           <span className="font-bold text-emerald-400">Step 3:</span> Click <strong>Accept Case</strong> to activate & open Workspace.
@@ -127,6 +129,19 @@ export default function IncomingRequests({
                   />
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   I confirm no conflict of interest exists with the opposing party.
+                </label>
+
+                <label className="flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(nocConfirmed[req.caseId])}
+                    onChange={(e) =>
+                      setNocConfirmed({ ...nocConfirmed, [req.caseId]: e.target.checked })
+                    }
+                    className="rounded border-slate-300"
+                  />
+                  <ShieldCheck className="w-4 h-4 text-indigo-600" />
+                  I confirm Client Representation Consent / NOC clearance before accessing full client data.
                 </label>
 
                 <div className="flex gap-2 pt-1">

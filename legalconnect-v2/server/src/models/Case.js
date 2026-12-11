@@ -37,6 +37,7 @@ const caseSchema = new mongoose.Schema(
         'PENDING_LAWYER_ACCEPTANCE',
         'ACTIVE',
         'TRANSFER_PENDING',
+        'EXPIRED',
         'DECLINED',
         'CLOSED',
       ],
