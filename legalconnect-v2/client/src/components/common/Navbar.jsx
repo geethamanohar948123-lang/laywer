@@ -6,20 +6,20 @@ export default function Navbar() {
   const { user, language, changeLanguage, logout, t } = useAuth();
 
   return (
-    <header className="bg-slate-900 text-white border-b border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-amber-500/20 rounded-lg border border-amber-500/30">
+    <header className="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white border-b border-slate-800/80 shadow-lg sticky top-0 z-30">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="p-2.5 bg-gradient-to-br from-amber-400/25 to-amber-600/10 rounded-xl border border-amber-400/40 shadow-inner">
             <Scale className="w-6 h-6 text-amber-400" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold tracking-tight">{t.appTitle}</h1>
-              <span className="text-[11px] uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-xl font-bold tracking-tight font-serif-legal text-white">{t.appTitle}</h1>
+              <span className="text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-400/30 flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3" /> India Compliance
               </span>
             </div>
-            <p className="text-xs text-slate-400">{t.appSubtitle}</p>
+            <p className="text-xs text-slate-300/80">{t.appSubtitle}</p>
           </div>
         </div>
 

@@ -51,12 +51,20 @@ export default function PolicePortal() {
   }, [lastQuery, selectedCase?._id]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-          <Shield className="w-5 h-5 text-emerald-700" />
-          {t.nav.policePortal}
-        </h2>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950 text-white rounded-2xl p-5 shadow-lg border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+            Investigation Officer & Evidence Vault
+          </span>
+          <h2 className="text-2xl font-bold font-serif-legal mt-0.5 flex items-center gap-2.5">
+            <Shield className="w-6 h-6 text-emerald-400" />
+            {t.nav.policePortal}
+          </h2>
+        </div>
+        <span className="text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-full font-medium">
+          Disclosure-Gated Publishing & OCR Verification
+        </span>
       </div>
 
       <CaseLookupBar onSearch={handleLookup} />

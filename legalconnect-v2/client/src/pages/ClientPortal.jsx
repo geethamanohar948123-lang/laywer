@@ -62,46 +62,51 @@ export default function ClientPortal() {
   }, [selectedCaseId]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-slate-900">{t.nav.clientPortal}</h2>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-lg border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+            Citizen & Litigant Workspace
+          </span>
+          <h2 className="text-2xl font-bold font-serif-legal mt-0.5">{t.nav.clientPortal}</h2>
+        </div>
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setTab('cases')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
-              tab === 'cases' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              tab === 'cases' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
             <FolderKanban className="w-4 h-4" /> {t.client.myCases}
           </button>
           <button
             onClick={() => setTab('directory')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
-              tab === 'directory' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              tab === 'directory' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
             <Users className="w-4 h-4" /> {t.client.discoverLawyers}
           </button>
           <button
             onClick={() => setTab('submit')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
-              tab === 'submit' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              tab === 'submit' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
             <PlusCircle className="w-4 h-4" /> {t.client.submitCase}
           </button>
           <button
             onClick={() => setTab('consultations')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
-              tab === 'consultations' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              tab === 'consultations' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
             <Video className="w-4 h-4" /> Online Consultations
           </button>
           <button
             onClick={() => setTab('complaints')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
-              tab === 'complaints' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              tab === 'complaints' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
             <LifeBuoy className="w-4 h-4" /> Support & Escalations

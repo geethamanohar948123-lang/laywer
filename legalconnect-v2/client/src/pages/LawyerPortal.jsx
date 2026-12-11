@@ -71,43 +71,48 @@ export default function LawyerPortal() {
     (dashboard?.pendingNocs?.length || 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-slate-900">{t.nav.lawyerPortal}</h2>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-lg border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+            Advocate Command & Statutory RAG
+          </span>
+          <h2 className="text-2xl font-bold font-serif-legal mt-0.5">{t.nav.lawyerPortal}</h2>
+        </div>
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setTab('dashboard')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
-              tab === 'dashboard' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              tab === 'dashboard' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
             <LayoutDashboard className="w-4 h-4" /> {t.lawyer.dashboard}
           </button>
           <button
             onClick={() => setTab('requests')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
-              tab === 'requests' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              tab === 'requests' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
             <Inbox className="w-4 h-4" /> {t.lawyer.incomingRequests}
             {totalPendingCount > 0 && (
-              <span className="ml-1 bg-amber-500 text-slate-950 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+              <span className="ml-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                 {totalPendingCount}
               </span>
             )}
           </button>
           <button
             onClick={() => setTab('workspace')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
-              tab === 'workspace' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              tab === 'workspace' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
             <Briefcase className="w-4 h-4" /> {t.lawyer.myCase}
           </button>
           <button
             onClick={() => setTab('history')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
-              tab === 'history' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              tab === 'history' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
             <Archive className="w-4 h-4" /> {t.lawyer.history}

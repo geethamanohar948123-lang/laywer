@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Scale, Lock, UserPlus, KeyRound, CheckCircle2 } from 'lucide-react';
+import { Scale, Lock, UserPlus, KeyRound, CheckCircle2, ShieldCheck, Sparkles, Globe, FileCheck2 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -99,17 +99,59 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-5">
-        <div className="text-center space-y-1">
-          <div className="inline-flex p-3 bg-slate-900 rounded-xl text-amber-400 mb-1">
-            <Scale className="w-7 h-7" />
+    <div className="min-h-[82vh] flex items-center justify-center p-4 sm:p-6">
+      <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left Hero Showcase */}
+        <div className="lg:col-span-6 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-7 sm:p-9 shadow-2xl border border-slate-800 flex flex-col justify-between">
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-2 bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold px-3 py-1 rounded-full">
+              <Scale className="w-3.5 h-3.5" />
+              Independent Legal Coordination
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold font-serif-legal leading-tight">
+              Justice Coordination, Built on{' '}
+              <span className="text-amber-400">Cryptographic Trust.</span>
+            </h2>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Vakilsab connects Clients, Advocates, and Investigation Officers across three isolated portals—without replacing CCTNS or e-Courts.
+            </p>
           </div>
-          <h2 className="text-xl font-bold text-slate-900">Sign in to Vakilsab</h2>
-          <p className="text-xs text-slate-500">
-            Role-based access for Clients, Advocates, and Investigation Officers
-          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8">
+            <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-1">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <div className="text-xs font-bold">SHA-256 & 5-Min HMAC</div>
+              <p className="text-[11px] text-slate-400">AES-256-GCM encrypted vault with zero public URLs.</p>
+            </div>
+            <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-1">
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              <div className="text-xs font-bold">BNS / IPC RAG Filter</div>
+              <p className="text-[11px] text-slate-400">Auto-maps statutes by incident date (July 1, 2024).</p>
+            </div>
+            <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-1">
+              <FileCheck2 className="w-4 h-4 text-indigo-300" />
+              <div className="text-xs font-bold">BCI Rule 36 Neutral</div>
+              <p className="text-[11px] text-slate-400">Unranked advocate discovery & Court-Order NOC override.</p>
+            </div>
+            <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-1">
+              <Globe className="w-4 h-4 text-sky-300" />
+              <div className="text-xs font-bold">4-Language Voice & Text</div>
+              <p className="text-[11px] text-slate-400">English, ಕನ್ನಡ, हिन्दी, and తెలుగు case overviews.</p>
+            </div>
+          </div>
         </div>
+
+        {/* Right Auth Card */}
+        <div className="lg:col-span-6 bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8 flex flex-col justify-center space-y-5">
+          <div className="text-center space-y-1">
+            <div className="inline-flex p-3 bg-gradient-to-br from-slate-900 to-indigo-950 rounded-2xl text-amber-400 mb-1 shadow-md">
+              <Scale className="w-7 h-7" />
+            </div>
+            <h2 className="text-2xl font-bold font-serif-legal text-slate-900">Sign in to Vakilsab</h2>
+            <p className="text-xs text-slate-500">
+              Role-based access for Clients, Advocates, and Investigation Officers
+            </p>
+          </div>
 
         <div className="flex rounded-lg bg-slate-100 p-1 text-xs font-semibold">
           <button
@@ -344,6 +386,7 @@ export default function LoginPage() {
             </button>
           </form>
         )}
+        </div>
       </div>
     </div>
   );

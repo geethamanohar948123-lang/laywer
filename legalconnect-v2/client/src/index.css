@@ -1,3 +1,15 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-image: radial-gradient(at 10% 0%, rgba(251, 191, 36, 0.06) 0px, transparent 45%),
+      radial-gradient(at 90% 10%, rgba(79, 70, 229, 0.06) 0px, transparent 45%);
+  }
+
+  .font-serif-legal {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
