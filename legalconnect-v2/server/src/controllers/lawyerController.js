@@ -7,6 +7,7 @@ const RecordedSection = require('../models/RecordedSection');
 const AIAnalysis = require('../models/AIAnalysis');
 const Transfer = require('../models/Transfer');
 const AuditLog = require('../models/AuditLog');
+const Consultation = require('../models/Consultation');
 const { appendAuditEvent } = require('../services/auditService');
 const { runStatutoryRagAnalysis } = require('../services/ragClientService');
 
@@ -82,12 +83,19 @@ async function getDashboard(req, res) {
       partiesInvolved: c.structuredFacts?.partiesInvolved || [],
     }));
 
+    const consultations = await Consultation.find({ lawyerId })
+      .populate('clientId', 'name city')
+      .populate('caseId', 'systemCaseId title')
+      .sort({ scheduledDate: 1 })
+      .lean();
+
     res.json({
       incomingRequests,
       openRequests,
       activeCases,
       pendingNocs,
       upcomingHearings,
+      consultations,
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -498,6 +506,27 @@ async function getAdvocateHistory(req, res) {
   }
 }
 
+async function updateConsultationStatus(req, res) {
+  try {
+    const { status, lawyerNotes = '' } = req.body;
+    const allowed = ['CONFIRMED', 'COMPLETED', 'CANCELLED'];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ error: 'Invalid consultation status' });
+    }
+    const consultation = await Consultation.findOneAndUpdate(
+      { _id: req.params.consultationId, lawyerId: req.user._id },
+      { status, lawyerNotes },
+      { new: true }
+    );
+    if (!consultation) {
+      return res.status(404).json({ error: 'Consultation not found' });
+    }
+    res.json({ consultation });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
 module.exports = {
   getDashboard,
   respondToRequest,
@@ -511,4 +540,5 @@ module.exports = {
   addCourtReport,
   respondToNoc,
   getAdvocateHistory,
+  updateConsultationStatus,
 };

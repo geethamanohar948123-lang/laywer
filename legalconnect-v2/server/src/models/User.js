@@ -21,6 +21,8 @@ const userSchema = new mongoose.Schema(
     badgeNumber: { type: String, default: '' }, // For Police_IO
     sessionVersion: { type: Number, default: 1 },
     refreshTokens: [{ type: String }],
+    resetOtpHash: { type: String, default: null },
+    resetOtpExpires: { type: Date, default: null },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Clock, Eye, Upload, ArrowRightLeft, FileText, AlertTriangle, Download, Calendar, UserPlus } from 'lucide-react';
+import { Clock, Eye, Upload, ArrowRightLeft, FileText, AlertTriangle, Download, Calendar, UserPlus, Volume2, Square, Globe } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import IntegrityBadge from '../common/IntegrityBadge';
@@ -8,9 +8,11 @@ import AuditTimeline from '../common/AuditTimeline';
 import NocTransferModal from './NocTransferModal';
 
 export default function CaseProgressTracker({ detail, onRefresh }) {
-  const { t } = useAuth();
+  const { t, language } = useAuth();
   const [viewingRecord, setViewingRecord] = useState(null);
   const [showNocModal, setShowNocModal] = useState(false);
+  const [overviewLang, setOverviewLang] = useState(language || 'en');
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadType, setUploadType] = useState('FIR');
@@ -99,6 +101,44 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
     } finally {
       setUploading(false);
     }
+  };
+
+  const buildMultilingualOverview = (lang) => {
+    const advocate = c.activeLawyerId?.name || 'Unassigned';
+    const incDate = new Date(c.incidentDate).toLocaleDateString();
+    const regime = c.applicableRegime === 'NEW_CRIMINAL_LAWS_2023' ? 'BNS / BNSS / BSA 2023' : 'IPC / CrPC / Indian Evidence Act';
+    const summary = c.structuredFacts?.summary || c.rawNarrative;
+
+    if (lang === 'kn') {
+      return `ಪ್ರಕರಣದ ಸಂಕ್ಷಿಪ್ತ ವಿವರಣೆ (${c.systemCaseId}): ಶೀರ್ಷಿಕೆ - ${c.title}. ಸ್ಥಿತಿ - ${c.status}. ವಕೀಲರು - ${advocate}. ಘಟನೆಯ ದಿನಾಂಕ - ${incDate}. ಅನ್ವಯವಾಗುವ ಕಾನೂನು - ${regime}. ಸಾರಾಂಶ: ${summary}`;
+    }
+    if (lang === 'hi') {
+      return `मामले का सारांश (${c.systemCaseId}): शीर्षक - ${c.title}। स्थिति - ${c.status}। अधिवक्ता - ${advocate}। घटना की तिथि - ${incDate}। लागू कानून - ${regime}। विवरण: ${summary}`;
+    }
+    if (lang === 'te') {
+      return `కేసు సారాంశం (${c.systemCaseId}): శీర్షిక - ${c.title}. స్థితి - ${c.status}. న్యాయవాది - ${advocate}. సంఘటన తేదీ - ${incDate}. వర్తించే చట్టం - ${regime}. వివరాలు: ${summary}`;
+    }
+    return `Case Overview (${c.systemCaseId}): Title — ${c.title}. Current Status — ${c.status}. Assigned Advocate — ${advocate}. Incident Date — ${incDate}. Applicable Law Regime — ${regime}. Summary: ${summary}`;
+  };
+
+  const overviewText = buildMultilingualOverview(overviewLang);
+
+  const handleToggleAudio = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(overviewText);
+    const localeMap = { en: 'en-IN', kn: 'kn-IN', hi: 'hi-IN', te: 'te-IN' };
+    utterance.lang = localeMap[overviewLang] || 'en-IN';
+    utterance.rate = 0.95;
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
   };
 
   return (
@@ -192,6 +232,44 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
         <div className="mt-4 bg-slate-50 border border-slate-200 rounded-lg p-3">
           <p className="text-[11px] font-semibold text-slate-500 uppercase">Immutable Raw Intake Narrative</p>
           <p className="text-xs text-slate-800 mt-1">{c.rawNarrative}</p>
+        </div>
+
+        <div className="mt-3 bg-indigo-50/60 border border-indigo-200 rounded-lg p-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-indigo-900 uppercase flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5" />
+              Multilingual Case Overview (Text & Audio)
+            </span>
+            <div className="flex items-center gap-2">
+              <select
+                value={overviewLang}
+                onChange={(e) => {
+                  setOverviewLang(e.target.value);
+                  if (isSpeaking && 'speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    setIsSpeaking(false);
+                  }
+                }}
+                className="border border-indigo-200 rounded-md px-2 py-1 text-[11px] bg-white text-slate-800"
+              >
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+              </select>
+              <button
+                type="button"
+                onClick={handleToggleAudio}
+                className={`px-3 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 text-white ${
+                  isSpeaking ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-700 hover:bg-indigo-800'
+                }`}
+              >
+                {isSpeaking ? <Square className="w-3 h-3" /> : <Volume2 className="w-3.5 h-3.5" />}
+                {isSpeaking ? 'Stop Audio' : 'Listen Overview'}
+              </button>
+            </div>
+          </div>
+          <p className="text-xs text-slate-800 leading-relaxed">{overviewText}</p>
         </div>
       </div>
 

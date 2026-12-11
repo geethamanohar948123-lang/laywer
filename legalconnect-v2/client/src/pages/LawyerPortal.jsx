@@ -120,6 +120,10 @@ export default function LawyerPortal() {
           dashboard={dashboard}
           onOpenCase={openCase}
           onGoToRequests={() => setTab('requests')}
+          onRefresh={() => {
+            loadDashboard();
+            triggerSync('LAWYER_CONSULTATION_UPDATED');
+          }}
         />
       )}
 

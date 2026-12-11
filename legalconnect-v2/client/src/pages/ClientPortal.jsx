@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FolderKanban, PlusCircle, Users, LifeBuoy } from 'lucide-react';
+import { FolderKanban, PlusCircle, Users, LifeBuoy, Video, ExternalLink } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCaseSync } from '../context/CaseContext';
@@ -7,6 +7,7 @@ import LawyerDiscovery from '../components/client/LawyerDiscovery';
 import SmartCaseForm from '../components/client/SmartCaseForm';
 import CaseProgressTracker from '../components/client/CaseProgressTracker';
 import ComplaintCenter from '../components/client/ComplaintCenter';
+import SupportChatbot from '../components/client/SupportChatbot';
 
 export default function ClientPortal() {
   const { t } = useAuth();
@@ -16,6 +17,12 @@ export default function ClientPortal() {
   const [selectedCaseId, setSelectedCaseId] = useState(null);
   const [caseDetail, setCaseDetail] = useState(null);
   const [selectedLawyer, setSelectedLawyer] = useState(null);
+  const [consultations, setConsultations] = useState([]);
+
+  const loadConsultations = async () => {
+    const { data } = await api.get('/client/consultations');
+    setConsultations(data.consultations || []);
+  };
 
   const loadCases = async () => {
     const { data } = await api.get('/client/cases');
@@ -34,6 +41,7 @@ export default function ClientPortal() {
 
   useEffect(() => {
     loadCases();
+    loadConsultations();
     if (selectedCaseId) {
       loadCaseDetail(selectedCaseId);
     }
@@ -83,6 +91,14 @@ export default function ClientPortal() {
             <PlusCircle className="w-4 h-4" /> {t.client.submitCase}
           </button>
           <button
+            onClick={() => setTab('consultations')}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
+              tab === 'consultations' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            }`}
+          >
+            <Video className="w-4 h-4" /> Online Consultations
+          </button>
+          <button
             onClick={() => setTab('complaints')}
             className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
               tab === 'complaints' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
@@ -96,6 +112,12 @@ export default function ClientPortal() {
       {tab === 'directory' && (
         <LawyerDiscovery
           selectedLawyerId={selectedLawyer?.lawyerId}
+          cases={cases}
+          onConsultationBooked={() => {
+            loadConsultations();
+            setTab('consultations');
+            triggerSync('CONSULTATION_BOOKED');
+          }}
           onSelectLawyer={(lawyer) => {
             setSelectedLawyer(lawyer);
             setTab('submit');
@@ -113,6 +135,58 @@ export default function ClientPortal() {
             triggerSync('CASE_CREATED');
           }}
         />
+      )}
+
+      {tab === 'consultations' && (
+        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <Video className="w-4 h-4 text-indigo-600" />
+              My Online Advocate Consultations
+            </h3>
+            <button
+              onClick={() => setTab('directory')}
+              className="text-xs font-semibold text-indigo-700 hover:underline"
+            >
+              + Book New Consultation
+            </button>
+          </div>
+          {consultations.length === 0 ? (
+            <p className="text-xs text-slate-500">
+              No online consultations booked yet. Open the Advocate Directory to schedule one.
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {consultations.map((con) => (
+                <div
+                  key={con._id}
+                  className="border border-slate-200 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+                >
+                  <div>
+                    <div className="font-bold text-slate-900">
+                      {con.lawyerId?.name} • <span className="font-mono text-indigo-700">{con.mode}</span>
+                    </div>
+                    <div className="text-slate-600 mt-0.5">{con.topic}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">
+                      {new Date(con.scheduledDate).toLocaleDateString()} • {con.timeSlot} • Status:{' '}
+                      <span className="font-semibold text-slate-800">{con.status}</span>
+                    </div>
+                  </div>
+                  {con.meetingLink && (
+                    <a
+                      href={con.meetingLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1"
+                    >
+                      Join Online Call <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
       {tab === 'complaints' && <ComplaintCenter cases={cases} />}
@@ -149,6 +223,8 @@ export default function ClientPortal() {
           </div>
         </div>
       )}
+
+      <SupportChatbot activeCaseId={selectedCaseId} />
     </div>
   );
 }

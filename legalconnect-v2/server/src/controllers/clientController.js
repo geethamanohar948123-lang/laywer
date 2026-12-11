@@ -7,6 +7,7 @@ const CourtReport = require('../models/CourtReport');
 const Transfer = require('../models/Transfer');
 const AuditLog = require('../models/AuditLog');
 const Complaint = require('../models/Complaint');
+const Consultation = require('../models/Consultation');
 const { saveEncryptedObject } = require('../config/storage');
 const { sha256Buffer } = require('../services/hashService');
 const { extractOcrText } = require('../services/ocrService');
@@ -439,6 +440,100 @@ async function getComplaints(req, res) {
   }
 }
 
+async function bookConsultation(req, res) {
+  try {
+    const { lawyerId, caseId = null, scheduledDate, timeSlot, mode = 'VIDEO', topic } = req.body;
+    if (!lawyerId || !scheduledDate || !timeSlot || !topic) {
+      return res.status(400).json({ error: 'lawyerId, scheduledDate, timeSlot, and topic are required' });
+    }
+    const roomSlug = `vakilsab-${crypto.randomBytes(4).toString('hex')}`;
+    const meetingLink = mode === 'CHAT' ? '' : `https://meet.jit.si/${roomSlug}`;
+
+    const consultation = await Consultation.create({
+      clientId: req.user._id,
+      lawyerId,
+      caseId: caseId || null,
+      scheduledDate: new Date(scheduledDate),
+      timeSlot,
+      mode,
+      topic,
+      meetingLink,
+      status: 'REQUESTED',
+    });
+
+    await appendAuditEvent({
+      caseId: caseId || null,
+      actorUserId: req.user._id,
+      actorRole: req.user.role,
+      action: 'ONLINE_CONSULTATION_BOOKED',
+      resourceType: 'Consultation',
+      resourceId: consultation._id,
+      details: { lawyerId, scheduledDate, timeSlot, mode },
+    });
+
+    res.status(201).json({ consultation });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+async function getClientConsultations(req, res) {
+  try {
+    const consultations = await Consultation.find({ clientId: req.user._id })
+      .populate('lawyerId', 'name city')
+      .populate('caseId', 'systemCaseId title')
+      .sort({ scheduledDate: 1 })
+      .lean();
+    res.json({ consultations });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+async function supportChat(req, res) {
+  try {
+    const { message = '', caseId = null } = req.body;
+    const q = String(message).toLowerCase().trim();
+    if (!q) {
+      return res.status(400).json({ error: 'Message is required' });
+    }
+
+    let caseContext = null;
+    if (caseId) {
+      caseContext = await Case.findOne({ _id: caseId, clientId: req.user._id })
+        .populate('activeLawyerId', 'name')
+        .lean();
+    }
+
+    let reply = '';
+    if (q.includes('noc') || q.includes('change') || q.includes('transfer')) {
+      reply =
+        'To change your advocate mid-case, open your case under "My Cases & Tracker" and click "Change Advocate / NOC Transfer". If your current advocate disputes the NOC, you can upload a Court Order / Vakalatnama Substitution document to complete the transfer.';
+    } else if (q.includes('consult') || q.includes('appoint') || q.includes('book') || q.includes('video')) {
+      reply =
+        'You can book an online video, audio, or chat consultation from the "Advocate Directory (BCI Rule 36 Neutral)" tab by clicking "Book Online Consultation" on any advocate card.';
+    } else if (q.includes('bns') || q.includes('ipc') || q.includes('law') || q.includes('section')) {
+      reply =
+        'Vakilsab applies India\'s 2024 Transitional Law Rule automatically: incidents before 1 July 2024 map to IPC / CrPC / Indian Evidence Act, while incidents on or after 1 July 2024 map to BNS / BNSS / BSA 2023.';
+    } else if (q.includes('fir') || q.includes('police') || q.includes('unverified') || q.includes('upload')) {
+      reply =
+        'Even if a Police IO has not linked records yet, you can upload your own certified copy inside your case under "Upload Certified Copy (Unverified)". It is SHA-256 hashed, encrypted, and tagged UNVERIFIED_COPY until an IO publishes an IO_VERIFIED record.';
+    } else if (q.includes('sla') || q.includes('48') || q.includes('wait') || q.includes('pending')) {
+      reply =
+        'Advocates have a 48-hour SLA target to review your anonymized case summary and respond. If 48 hours pass without a response, you can file an SLA_DELAY ticket under "Support & Escalations".';
+    } else if (caseContext) {
+      reply = `Your case ${caseContext.systemCaseId} ("${caseContext.title}") is currently ${caseContext.status} under ${caseContext.applicableRegime}. Assigned Advocate: ${caseContext.activeLawyerId?.name || 'Unassigned'}.`;
+    } else {
+      reply =
+        'I am the Vakilsab Client Support Assistant. Ask me about booking an online consultation, checking your case status, uploading unverified FIR copies, BNS vs. IPC transitional rules, 48h SLA delays, or NOC advocate transfers.';
+    }
+
+    res.json({ reply, timestamp: new Date().toISOString() });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
 module.exports = {
   discoverLawyers,
   previewStructuredFacts,
@@ -451,4 +546,7 @@ module.exports = {
   submitCourtOrderOverride,
   fileComplaint,
   getComplaints,
+  bookConsultation,
+  getClientConsultations,
+  supportChat,
 };

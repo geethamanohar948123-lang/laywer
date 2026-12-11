@@ -14,6 +14,9 @@ const {
   submitCourtOrderOverride,
   fileComplaint,
   getComplaints,
+  bookConsultation,
+  getClientConsultations,
+  supportChat,
 } = require('../controllers/clientController');
 
 const router = express.Router();
@@ -40,5 +43,8 @@ router.post(
 );
 router.get('/complaints', getComplaints);
 router.post('/complaints', fileComplaint);
+router.get('/consultations', getClientConsultations);
+router.post('/consultations', bookConsultation);
+router.post('/support-chat', supportChat);
 
 module.exports = router;

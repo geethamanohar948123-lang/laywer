@@ -14,6 +14,7 @@ const {
   addCourtReport,
   respondToNoc,
   getAdvocateHistory,
+  updateConsultationStatus,
 } = require('../controllers/lawyerController');
 
 const router = express.Router();
@@ -32,5 +33,6 @@ router.post('/cases/:caseId/notes', authorizeCaseAccess, addPrivateNote);
 router.delete('/cases/:caseId/notes/:noteId', authorizeCaseAccess, deletePrivateNote);
 router.post('/cases/:caseId/court-reports', authorizeCaseAccess, addCourtReport);
 router.post('/transfers/:transferId/respond', respondToNoc);
+router.patch('/consultations/:consultationId', updateConsultationStatus);
 
 module.exports = router;

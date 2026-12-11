@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
@@ -229,4 +230,115 @@ async function demoSwitch(req, res) {
   }
 }
 
-module.exports = { register, login, refresh, logout, me, demoSwitch };
+async function forgotPassword(req, res) {
+  try {
+    const email = String(req.body.email || '').toLowerCase().trim();
+    if (!email) {
+      return res.status(400).json({ error: 'Email is required' });
+    }
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ error: 'No account found with that email' });
+    }
+
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
+    user.resetOtpHash = otpHash;
+    user.resetOtpExpires = new Date(Date.now() + 10 * 60 * 1000);
+    await user.save();
+
+    let emailSent = false;
+    // Optional SMTP delivery if configured
+    if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+      try {
+        const nodemailer = require('nodemailer');
+        const transporter = nodemailer.createTransport({
+          host: process.env.SMTP_HOST,
+          port: Number(process.env.SMTP_PORT || 587),
+          secure: Number(process.env.SMTP_PORT) === 465,
+          auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+        });
+        await transporter.sendMail({
+          from: process.env.SMTP_FROM || process.env.SMTP_USER,
+          to: user.email,
+          subject: 'Vakilsab Password Reset OTP',
+          text: `Your Vakilsab password reset OTP is ${otp}. It expires in 10 minutes.`,
+        });
+        emailSent = true;
+      } catch (mailErr) {
+        console.warn('[Auth] SMTP send failed, falling back to demo OTP response:', mailErr.message);
+      }
+    }
+
+    await appendAuditEvent({
+      actorUserId: user._id,
+      actorRole: user.role,
+      action: 'PASSWORD_RESET_OTP_ISSUED',
+      resourceType: 'User',
+      resourceId: user._id,
+      details: { emailSent },
+    });
+
+    res.json({
+      ok: true,
+      emailSent,
+      message: emailSent
+        ? 'A 6-digit OTP has been sent to your email.'
+        : 'OTP generated (SMTP not configured — use the demo OTP shown below).',
+      ...(emailSent ? {} : { devOtp: otp }),
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+async function resetPassword(req, res) {
+  try {
+    const email = String(req.body.email || '').toLowerCase().trim();
+    const { otp, newPassword, confirmPassword } = req.body;
+
+    if (!email || !otp || !newPassword || !confirmPassword) {
+      return res.status(400).json({ error: 'Email, OTP, new password, and confirm password are required' });
+    }
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({ error: 'New password and confirm password do not match' });
+    }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user || !user.resetOtpHash || !user.resetOtpExpires) {
+      return res.status(400).json({ error: 'No active password reset request for this email' });
+    }
+    if (new Date() > user.resetOtpExpires) {
+      return res.status(400).json({ error: 'OTP has expired. Please request a new one.' });
+    }
+
+    const otpHash = crypto.createHash('sha256').update(String(otp).trim()).digest('hex');
+    if (otpHash !== user.resetOtpHash) {
+      return res.status(400).json({ error: 'Invalid OTP' });
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    user.resetOtpHash = null;
+    user.resetOtpExpires = null;
+    user.sessionVersion += 1;
+    user.refreshTokens = [];
+    await user.save();
+
+    await appendAuditEvent({
+      actorUserId: user._id,
+      actorRole: user.role,
+      action: 'PASSWORD_RESET_COMPLETED',
+      resourceType: 'User',
+      resourceId: user._id,
+    });
+
+    res.json({ ok: true, message: 'Password updated successfully. Please sign in.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+module.exports = { register, login, refresh, logout, me, demoSwitch, forgotPassword, resetPassword };

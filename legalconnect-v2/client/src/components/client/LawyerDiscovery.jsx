@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Scale, CheckCircle2, Info } from 'lucide-react';
+import { Search, Scale, CheckCircle2, Info, FileText, Video, X } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import ConsultationModal from './ConsultationModal';
 
-export default function LawyerDiscovery({ selectedLawyerId, onSelectLawyer }) {
+export default function LawyerDiscovery({ selectedLawyerId, onSelectLawyer, cases = [], onConsultationBooked }) {
   const { t } = useAuth();
   const [lawyers, setLawyers] = useState([]);
   const [notice, setNotice] = useState('');
+  const [briefLawyer, setBriefLawyer] = useState(null);
+  const [consultLawyer, setConsultLawyer] = useState(null);
   const [filters, setFilters] = useState({
     category: '',
     city: '',
@@ -145,23 +148,136 @@ export default function LawyerDiscovery({ selectedLawyerId, onSelectLawyer }) {
                   </p>
                 </div>
 
-                {onSelectLawyer && (
-                  <button
-                    onClick={() => onSelectLawyer(lawyer)}
-                    className={`mt-4 w-full py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
-                      isSelected
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-900 hover:bg-slate-800 text-white'
-                    }`}
-                  >
-                    {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
-                    {isSelected ? 'Selected Advocate' : 'Select Advocate'}
-                  </button>
-                )}
+                <div className="mt-4 space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setBriefLawyer(lawyer)}
+                      className="py-1.5 px-2 rounded-lg text-[11px] font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1"
+                    >
+                      <FileText className="w-3.5 h-3.5" /> Advocate Brief
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConsultLawyer(lawyer)}
+                      className="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 flex items-center justify-center gap-1"
+                    >
+                      <Video className="w-3.5 h-3.5" /> Consult Online
+                    </button>
+                  </div>
+
+                  {onSelectLawyer && (
+                    <button
+                      onClick={() => onSelectLawyer(lawyer)}
+                      className={`w-full py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+                        isSelected
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-900 hover:bg-slate-800 text-white'
+                      }`}
+                    >
+                      {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
+                      {isSelected ? 'Selected Advocate' : 'Select Advocate for Case'}
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}
         </div>
+      )}
+
+      {briefLawyer && (
+        <div className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div className="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+              <h3 className="text-sm font-semibold flex items-center gap-2">
+                <Scale className="w-4 h-4 text-amber-400" />
+                Advocate Brief (BCI Rule 36 Neutral Profile)
+              </h3>
+              <button onClick={() => setBriefLawyer(null)} className="text-slate-400 hover:text-white">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-5 space-y-3 text-xs">
+              <div>
+                <h4 className="text-base font-bold text-slate-900">{briefLawyer.name}</h4>
+                <p className="font-mono text-slate-500">
+                  Bar Enrolment: {briefLawyer.barEnrolmentNumber} (Enrolled {briefLawyer.barEnrolmentYear})
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <div>
+                  <span className="text-slate-500 block">State Bar Council</span>
+                  <span className="font-semibold text-slate-800">{briefLawyer.stateBarCouncil}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">City & Availability</span>
+                  <span className="font-semibold text-slate-800">
+                    {briefLawyer.city} • {briefLawyer.availabilityStatus}
+                  </span>
+                </div>
+              </div>
+              <div>
+                <span className="font-semibold text-slate-700 block mb-1">Practice Areas</span>
+                <div className="flex flex-wrap gap-1">
+                  {briefLawyer.practiceCategories.map((c) => (
+                    <span key={c} className="bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <span className="font-semibold text-slate-700 block mb-1">Courts Practicing</span>
+                <p className="text-slate-600">
+                  {briefLawyer.courtsPracticing?.length
+                    ? briefLawyer.courtsPracticing.join(', ')
+                    : 'District, Sessions & High Court'}
+                </p>
+              </div>
+              <div>
+                <span className="font-semibold text-slate-700 block mb-1">Languages Spoken</span>
+                <p className="text-slate-600">{briefLawyer.languages.join(', ')}</p>
+              </div>
+              <div className="pt-2 flex gap-2">
+                <button
+                  onClick={() => {
+                    const l = briefLawyer;
+                    setBriefLawyer(null);
+                    setConsultLawyer(l);
+                  }}
+                  className="flex-1 bg-indigo-700 hover:bg-indigo-800 text-white py-2 rounded-lg font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <Video className="w-3.5 h-3.5" /> Book Online Consultation
+                </button>
+                {onSelectLawyer && (
+                  <button
+                    onClick={() => {
+                      const l = briefLawyer;
+                      setBriefLawyer(null);
+                      onSelectLawyer(l);
+                    }}
+                    className="flex-1 bg-slate-900 hover:bg-slate-800 text-white py-2 rounded-lg font-semibold"
+                  >
+                    Select for Case
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {consultLawyer && (
+        <ConsultationModal
+          lawyer={consultLawyer}
+          cases={cases}
+          onClose={() => setConsultLawyer(null)}
+          onBooked={() => {
+            setConsultLawyer(null);
+            onConsultationBooked?.();
+          }}
+        />
       )}
     </div>
   );

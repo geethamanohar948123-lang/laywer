@@ -1,10 +1,23 @@
 import React from 'react';
-import { Bell, Calendar, ArrowRightLeft, Briefcase, AlertTriangle } from 'lucide-react';
+import { Bell, Calendar, ArrowRightLeft, Briefcase, AlertTriangle, Video, ExternalLink } from 'lucide-react';
+import api from '../../services/api';
 
-export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests }) {
-  const { incomingRequests = [], openRequests = [], activeCases = [], pendingNocs = [], upcomingHearings = [] } = dashboard || {};
+export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests, onRefresh }) {
+  const {
+    incomingRequests = [],
+    openRequests = [],
+    activeCases = [],
+    pendingNocs = [],
+    upcomingHearings = [],
+    consultations = [],
+  } = dashboard || {};
   const slaBreaches = incomingRequests.filter((r) => r.slaBreached).length;
   const totalRequests = incomingRequests.length + openRequests.length;
+
+  const handleConsultationStatus = async (id, status) => {
+    await api.patch(`/lawyer/consultations/${id}`, { status });
+    onRefresh?.();
+  };
 
   return (
     <div className="space-y-5">
@@ -123,6 +136,56 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
             </div>
           )}
         </div>
+      </div>
+
+      <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <Video className="w-4 h-4 text-indigo-600" />
+          Online Consultation Appointments
+        </h3>
+        {consultations.length === 0 ? (
+          <p className="text-xs text-slate-500">No online consultation appointments booked yet.</p>
+        ) : (
+          <div className="space-y-2">
+            {consultations.map((con) => (
+              <div
+                key={con._id}
+                className="border border-slate-200 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+              >
+                <div>
+                  <div className="font-bold text-slate-900">
+                    {con.clientId?.name} • <span className="font-mono text-indigo-700">{con.mode}</span>
+                  </div>
+                  <div className="text-slate-600">{con.topic}</div>
+                  <div className="text-[11px] text-slate-500">
+                    {new Date(con.scheduledDate).toLocaleDateString()} • {con.timeSlot} • Status:{' '}
+                    <span className="font-semibold text-slate-800">{con.status}</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {con.status === 'REQUESTED' && (
+                    <button
+                      onClick={() => handleConsultationStatus(con._id, 'CONFIRMED')}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold"
+                    >
+                      Confirm
+                    </button>
+                  )}
+                  {con.meetingLink && (
+                    <a
+                      href={con.meetingLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1"
+                    >
+                      Join Call <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
