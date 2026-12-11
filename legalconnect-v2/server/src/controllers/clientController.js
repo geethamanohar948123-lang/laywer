@@ -145,6 +145,46 @@ async function createCase(req, res) {
   }
 }
 
+async function assignLawyerToCase(req, res) {
+  try {
+    const { lawyerId } = req.body;
+    const caseDoc = req.caseDoc;
+    if (!lawyerId) {
+      return res.status(400).json({ error: 'lawyerId is required' });
+    }
+    const slaHours = Number(process.env.SLA_HOURS || 48);
+    caseDoc.activeLawyerId = lawyerId;
+    caseDoc.status = 'PENDING_LAWYER_ACCEPTANCE';
+    caseDoc.slaDeadline = new Date(Date.now() + slaHours * 3600 * 1000);
+    await caseDoc.save();
+
+    await CaseAssignment.findOneAndUpdate(
+      { caseId: caseDoc._id, lawyerId, status: 'PENDING' },
+      {
+        caseId: caseDoc._id,
+        lawyerId,
+        assignedByClientId: req.user._id,
+        status: 'PENDING',
+      },
+      { upsert: true, new: true }
+    );
+
+    await appendAuditEvent({
+      caseId: caseDoc._id,
+      actorUserId: req.user._id,
+      actorRole: req.user.role,
+      action: 'LAWYER_ASSIGNMENT_REQUESTED',
+      resourceType: 'Case',
+      resourceId: caseDoc.systemCaseId,
+      details: { lawyerId },
+    });
+
+    res.json({ case: caseDoc });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
 async function getClientCases(req, res) {
   try {
     const cases = await Case.find({ clientId: req.user._id })
@@ -403,6 +443,7 @@ module.exports = {
   discoverLawyers,
   previewStructuredFacts,
   createCase,
+  assignLawyerToCase,
   getClientCases,
   getClientCaseDetail,
   uploadUnverifiedCopy,

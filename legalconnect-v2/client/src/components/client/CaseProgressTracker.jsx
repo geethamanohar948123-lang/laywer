@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Clock, Eye, Upload, ArrowRightLeft, FileText, AlertTriangle, Download, Calendar } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Clock, Eye, Upload, ArrowRightLeft, FileText, AlertTriangle, Download, Calendar, UserPlus } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import IntegrityBadge from '../common/IntegrityBadge';
@@ -16,6 +16,28 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
   const [uploadType, setUploadType] = useState('FIR');
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState('');
+  const [lawyers, setLawyers] = useState([]);
+  const [assignLawyerId, setAssignLawyerId] = useState('');
+  const [assigning, setAssigning] = useState(false);
+
+  useEffect(() => {
+    api.get('/client/lawyers').then(({ data }) => {
+      const list = data.lawyers || [];
+      setLawyers(list);
+      if (list[0]) setAssignLawyerId(list[0].lawyerId);
+    }).catch(() => {});
+  }, []);
+
+  const handleAssignLawyer = async () => {
+    if (!assignLawyerId || !detail?.case?._id) return;
+    setAssigning(true);
+    try {
+      await api.post(`/client/cases/${detail.case._id}/assign-lawyer`, { lawyerId: assignLawyerId });
+      onRefresh();
+    } finally {
+      setAssigning(false);
+    }
+  };
 
   if (!detail) return null;
   const { case: c, records = [], courtReports = [], transfers = [], auditTrail = [] } = detail;
@@ -130,6 +152,30 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
             >
               <Download className="w-3.5 h-3.5" /> Case Brief
             </button>
+
+            {!c.activeLawyerId && lawyers.length > 0 && (
+              <div className="flex items-center gap-1.5">
+                <select
+                  value={assignLawyerId}
+                  onChange={(e) => setAssignLawyerId(e.target.value)}
+                  className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"
+                >
+                  {lawyers.map((l) => (
+                    <option key={l.lawyerId} value={l.lawyerId}>
+                      {l.name} ({l.city})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={handleAssignLawyer}
+                  disabled={assigning}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  {assigning ? 'Sending...' : 'Send Request'}
+                </button>
+              </div>
+            )}
 
             {c.activeLawyerId && (
               <button

@@ -36,8 +36,10 @@ export default function LawyerPortal() {
   };
 
   useEffect(() => {
-    loadDashboard();
-  }, []);
+    if (tab === 'dashboard' || tab === 'requests') {
+      loadDashboard();
+    }
+  }, [tab]);
 
   useEffect(() => {
     if (activeCaseId && tab === 'workspace') {

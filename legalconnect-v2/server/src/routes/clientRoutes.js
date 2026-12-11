@@ -6,6 +6,7 @@ const {
   discoverLawyers,
   previewStructuredFacts,
   createCase,
+  assignLawyerToCase,
   getClientCases,
   getClientCaseDetail,
   uploadUnverifiedCopy,
@@ -26,6 +27,7 @@ router.get('/lawyers', requireRole('Client', 'Lawyer'), discoverLawyers);
 router.use(requireRole('Client'));
 router.post('/cases/preview-facts', previewStructuredFacts);
 router.post('/cases', createCase);
+router.post('/cases/:caseId/assign-lawyer', authorizeCaseAccess, assignLawyerToCase);
 router.get('/cases', getClientCases);
 router.get('/cases/:caseId', authorizeCaseAccess, getClientCaseDetail);
 router.post('/cases/:caseId/records', authorizeCaseAccess, upload.single('file'), uploadUnverifiedCopy);

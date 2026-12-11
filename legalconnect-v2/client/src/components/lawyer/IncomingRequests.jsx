@@ -46,9 +46,17 @@ export default function IncomingRequests({ incomingRequests = [], pendingNocs = 
       )}
 
       <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-        <h3 className="text-sm font-bold text-slate-900">
-          Incoming Case Requests (Anonymized Conflict-of-Interest Check)
-        </h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-slate-900">
+            Incoming Case Requests (Anonymized Conflict-of-Interest Check)
+          </h3>
+          <button
+            onClick={onRefresh}
+            className="text-xs font-semibold text-indigo-700 hover:underline"
+          >
+            Refresh Requests
+          </button>
+        </div>
         {incomingRequests.length === 0 ? (
           <p className="text-xs text-slate-500">No pending incoming requests.</p>
         ) : (

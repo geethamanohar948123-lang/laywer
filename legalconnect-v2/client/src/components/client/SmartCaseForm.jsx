@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sparkles, Lock, CheckSquare, Send } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
 export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
   const { t, language } = useAuth();
+  const [lawyers, setLawyers] = useState([]);
+  const [chosenLawyerId, setChosenLawyerId] = useState(selectedLawyer?.lawyerId || '');
   const [form, setForm] = useState({
     title: '',
     category: 'Cyber Crime',
@@ -18,6 +20,22 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
   const [confirmed, setConfirmed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    api.get('/client/lawyers').then(({ data }) => {
+      const list = data.lawyers || [];
+      setLawyers(list);
+      if (!selectedLawyer?.lawyerId && !chosenLawyerId && list[0]) {
+        setChosenLawyerId(list[0].lawyerId);
+      }
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (selectedLawyer?.lawyerId) {
+      setChosenLawyerId(selectedLawyer.lawyerId);
+    }
+  }, [selectedLawyer]);
 
   const regimeLabel =
     form.incidentDate >= '2024-07-01'
@@ -59,7 +77,7 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
       const { data } = await api.post('/client/cases', {
         ...form,
         rawNarrativeLanguage: language,
-        selectedLawyerId: selectedLawyer?.lawyerId || null,
+        selectedLawyerId: chosenLawyerId || null,
         structuredFacts: preview
           ? { ...preview.structuredFacts, confirmedByClient: confirmed }
           : { summary: form.rawNarrative.slice(0, 180), confirmedByClient: true },
@@ -89,15 +107,30 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
         <div>
           <h3 className="text-base font-bold text-slate-900">{t.client.submitCase}</h3>
           <p className="text-xs text-slate-500">
-            Selected Advocate:{' '}
-            <span className="font-semibold text-slate-800">
-              {selectedLawyer ? selectedLawyer.name : 'None yet (Save as Draft or select from Directory)'}
-            </span>
+            Select an Advocate below to send an intake request (48h SLA), or save as Draft.
           </p>
         </div>
         <span className="text-[11px] font-mono bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-200">
           {regimeLabel}
         </span>
+      </div>
+
+      <div>
+        <label className="block text-xs font-medium text-slate-700 mb-1">
+          Send Request to Advocate (BCI Rule 36 Neutral List)
+        </label>
+        <select
+          value={chosenLawyerId}
+          onChange={(e) => setChosenLawyerId(e.target.value)}
+          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"
+        >
+          <option value="">Save as Draft (No Advocate Assigned Yet)</option>
+          {lawyers.map((l) => (
+            <option key={l.lawyerId} value={l.lawyerId}>
+              {l.name} — {l.barEnrolmentNumber} ({l.city} • Enrolled {l.barEnrolmentYear})
+            </option>
+          ))}
+        </select>
       </div>
 
       {error && (
