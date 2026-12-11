@@ -167,14 +167,27 @@ export default function ClientPortal() {
                   key={con._id}
                   className="border border-slate-200 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
                 >
-                  <div>
-                    <div className="font-bold text-slate-900">
-                      {con.lawyerId?.name} • <span className="font-mono text-indigo-700">{con.mode}</span>
-                    </div>
-                    <div className="text-slate-600 mt-0.5">{con.topic}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
-                      {new Date(con.scheduledDate).toLocaleDateString()} • {con.timeSlot} • Status:{' '}
-                      <span className="font-semibold text-slate-800">{con.status}</span>
+                  <div className="flex items-center gap-3">
+                    {con.lawyerProfile?.profilePic ? (
+                      <img
+                        src={con.lawyerProfile.profilePic}
+                        alt={con.lawyerId?.name}
+                        className="w-10 h-10 rounded-xl object-cover border border-slate-300 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center font-bold text-sm shrink-0">
+                        {con.lawyerId?.name?.charAt(0) || 'A'}
+                      </div>
+                    )}
+                    <div>
+                      <div className="font-bold text-slate-900">
+                        {con.lawyerId?.name} • <span className="font-mono text-indigo-700">{con.mode}</span>
+                      </div>
+                      <div className="text-slate-600 mt-0.5">{con.topic}</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">
+                        {new Date(con.scheduledDate).toLocaleDateString()} • {con.timeSlot} • Status:{' '}
+                        <span className="font-semibold text-slate-800">{con.status}</span>
+                      </div>
                     </div>
                   </div>
                   {con.meetingLink && (

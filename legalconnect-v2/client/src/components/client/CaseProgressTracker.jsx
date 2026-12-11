@@ -42,7 +42,7 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
   };
 
   if (!detail) return null;
-  const { case: c, records = [], courtReports = [], transfers = [], auditTrail = [] } = detail;
+  const { case: c, activeLawyerProfile = null, records = [], courtReports = [], transfers = [], auditTrail = [] } = detail;
 
   const slaHoursLeft = c.slaDeadline
     ? Math.max(0, Math.round((new Date(c.slaDeadline) - Date.now()) / 3600000))
@@ -227,9 +227,30 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
             </div>
             <h3 className="text-lg font-bold text-slate-900 mt-2">{c.title}</h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Advocate: <span className="font-semibold text-slate-700">{c.activeLawyerId?.name || 'Unassigned'}</span> •
               Incident Date: {new Date(c.incidentDate).toLocaleDateString()} • FIR: {c.firNumber || 'Pending / Standalone'}
             </p>
+            {c.activeLawyerId && (
+              <div className="mt-2.5 inline-flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                {activeLawyerProfile?.profilePic ? (
+                  <img
+                    src={activeLawyerProfile.profilePic}
+                    alt={c.activeLawyerId.name}
+                    className="w-9 h-9 rounded-lg object-cover border border-slate-300 shrink-0"
+                  />
+                ) : (
+                  <div className="w-9 h-9 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-bold text-xs shrink-0">
+                    {c.activeLawyerId.name?.charAt(0) || 'A'}
+                  </div>
+                )}
+                <div className="text-xs">
+                  <div className="font-bold text-slate-900">{c.activeLawyerId.name}</div>
+                  <div className="text-[11px] text-slate-500">
+                    {activeLawyerProfile?.barEnrolmentNumber || 'Advocate'}
+                    {activeLawyerProfile?.specialization ? ` • ${activeLawyerProfile.specialization}` : ''}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

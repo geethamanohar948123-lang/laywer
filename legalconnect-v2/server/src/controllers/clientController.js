@@ -208,6 +208,13 @@ async function getClientCaseDetail(req, res) {
       .populate('activeLawyerId', 'name email city')
       .lean();
 
+    let activeLawyerProfile = null;
+    if (caseDoc.activeLawyerId?._id) {
+      activeLawyerProfile = await LawyerProfile.findOne({ userId: caseDoc.activeLawyerId._id })
+        .select('profilePic specialization barEnrolmentNumber barEnrolmentYear city')
+        .lean();
+    }
+
     // Disclosure gate: Clients only see CLIENT_AND_LAWYER records (never LAWYER_ONLY_REDACTED or SEALED_COURT_ONLY)
     const records = await PoliceRecord.find({
       caseId: caseDoc._id,
@@ -236,6 +243,7 @@ async function getClientCaseDetail(req, res) {
 
     res.json({
       case: caseDoc,
+      activeLawyerProfile,
       records,
       courtReports,
       transfers,
@@ -489,7 +497,19 @@ async function getClientConsultations(req, res) {
       .populate('caseId', 'systemCaseId title')
       .sort({ scheduledDate: 1 })
       .lean();
-    res.json({ consultations });
+
+    const lawyerIds = consultations.map((c) => c.lawyerId?._id).filter(Boolean);
+    const profiles = await LawyerProfile.find({ userId: { $in: lawyerIds } })
+      .select('userId profilePic specialization barEnrolmentNumber')
+      .lean();
+    const profileMap = new Map(profiles.map((p) => [String(p.userId), p]));
+
+    const enriched = consultations.map((c) => ({
+      ...c,
+      lawyerProfile: c.lawyerId?._id ? profileMap.get(String(c.lawyerId._id)) || null : null,
+    }));
+
+    res.json({ consultations: enriched });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
