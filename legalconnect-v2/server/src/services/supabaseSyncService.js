@@ -58,7 +58,7 @@ async function syncCoreToSupabase() {
         availability_status: p.availabilityStatus || 'AVAILABLE',
         is_verified_advocate: p.isVerifiedAdvocate !== false,
       })),
-      { onConflict: 'email' }
+      { onConflict: 'id' }
     );
   }
 
@@ -105,7 +105,7 @@ async function syncCoreToSupabase() {
         ended_at: a.endedAt || null,
         end_reason: a.endReason || '',
       })),
-      { onConflict: 'email' }
+      { onConflict: 'id' }
     );
   }
 
