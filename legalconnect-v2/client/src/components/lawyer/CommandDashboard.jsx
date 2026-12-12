@@ -19,6 +19,14 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
     onRefresh?.();
   };
 
+  const handleCloseFromDashboard = async (e, caseId) => {
+    e.stopPropagation();
+    const summary = window.prompt('Enter final resolution / closing remarks:', 'Matter resolved and closed');
+    if (summary === null) return;
+    await api.post(`/lawyer/cases/${caseId}/close`, { resolutionSummary: summary });
+    onRefresh?.();
+  };
+
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -104,9 +112,17 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
                       {new Date(c.incidentDate).toLocaleDateString()}
                     </p>
                   </div>
-                  <button className="text-xs font-semibold text-indigo-700 hover:underline shrink-0">
-                    Open Workspace →
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      onClick={(e) => handleCloseFromDashboard(e, c._id)}
+                      className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg"
+                    >
+                      Close Case
+                    </button>
+                    <button className="text-xs font-semibold text-indigo-700 hover:underline">
+                      Open Workspace →
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
