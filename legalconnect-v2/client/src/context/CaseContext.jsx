@@ -34,10 +34,10 @@ export function CaseProvider({ children }) {
       // ignore
     }
 
-    // Keep Render backend warm while portal tabs are open (every 9 min)
+    // Keep Render backend warm while portal tabs are open (every 4 min to prevent 15-min idle sleep)
     const keepAlive = setInterval(() => {
       api.get('/health').catch(() => {});
-    }, 9 * 60 * 1000);
+    }, 4 * 60 * 1000);
 
     return () => {
       if (ch) ch.close();

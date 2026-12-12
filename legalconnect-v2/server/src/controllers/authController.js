@@ -18,7 +18,7 @@ function issueTokens(user) {
       sessionVersion: user.sessionVersion,
     },
     getJwtSecret(),
-    { expiresIn: '2h' }
+    { expiresIn: '30d' }
   );
 
   const refreshToken = jwt.sign(
@@ -27,7 +27,7 @@ function issueTokens(user) {
       sessionVersion: user.sessionVersion,
     },
     getRefreshSecret(),
-    { expiresIn: '7d' }
+    { expiresIn: '90d' }
   );
 
   return { accessToken, refreshToken };

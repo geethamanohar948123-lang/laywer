@@ -174,13 +174,53 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
     },
   ];
 
+  const progressInfo = (() => {
+    if (c.status === 'CLOSED') return { pct: 100, label: 'Case Resolved & Closed', barClass: 'bg-emerald-600' };
+    if (['ACTIVE', 'TRANSFER_PENDING'].includes(c.status) && (courtReports.length > 0 || records.some((r) => r.recordSource === 'IO_VERIFIED'))) {
+      return { pct: 85, label: 'Hearings & Verified Evidence Underway', barClass: 'bg-emerald-500' };
+    }
+    if (['ACTIVE', 'TRANSFER_PENDING'].includes(c.status)) {
+      return { pct: 70, label: 'Active Advocate Representation', barClass: 'bg-indigo-600' };
+    }
+    if (c.status === 'PENDING_LAWYER_ACCEPTANCE') {
+      return { pct: 45, label: 'Awaiting Advocate Acceptance (48h SLA & NOC)', barClass: 'bg-amber-500' };
+    }
+    if (c.status === 'EXPIRED') {
+      return { pct: 25, label: '48h SLA Expired — Please Select Another Advocate', barClass: 'bg-red-500' };
+    }
+    return { pct: 25, label: 'Draft Saved — Ready to Assign Advocate', barClass: 'bg-slate-600' };
+  })();
+
+  const isSpecialist = (l) => {
+    const cat = String(c.category || '').toLowerCase();
+    return (
+      (l.practiceCategories || []).some((p) => p.toLowerCase().includes(cat) || cat.includes(p.toLowerCase())) ||
+      String(l.specialization || '').toLowerCase().includes(cat)
+    );
+  };
+  const matchedLawyers = lawyers.filter(isSpecialist);
+  const remainingLawyers = lawyers.filter((l) => !isSpecialist(l));
+
   return (
     <div className="space-y-5">
-      {/* Live Process Flow Stepper */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3">
-          Live Case Process Flow
+      {/* Live Process Flow Stepper & Progress Bar */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Live Case Progress & Standing
+          </div>
+          <div className="text-xs font-bold text-slate-900">
+            {progressInfo.pct}% Complete — <span className="font-semibold text-indigo-700">{progressInfo.label}</span>
+          </div>
         </div>
+
+        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+          <div
+            className={`h-full transition-all duration-500 rounded-full ${progressInfo.barClass}`}
+            style={{ width: `${progressInfo.pct}%` }}
+          />
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
           {flowSteps.map((st, idx) => (
             <div
@@ -295,11 +335,24 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
                   onChange={(e) => setAssignLawyerId(e.target.value)}
                   className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"
                 >
-                  {lawyers.map((l) => (
-                    <option key={l.lawyerId} value={l.lawyerId}>
-                      {l.name} ({l.city})
-                    </option>
-                  ))}
+                  {matchedLawyers.length > 0 && (
+                    <optgroup label={`Matching ${c.category} Specialists`}>
+                      {matchedLawyers.map((l) => (
+                        <option key={l.lawyerId} value={l.lawyerId}>
+                          ★ {l.name} ({l.city})
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {remainingLawyers.length > 0 && (
+                    <optgroup label="Other Registered Advocates">
+                      {remainingLawyers.map((l) => (
+                        <option key={l.lawyerId} value={l.lawyerId}>
+                          {l.name} ({l.city})
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
                 <button
                   onClick={handleAssignLawyer}

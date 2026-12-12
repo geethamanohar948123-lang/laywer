@@ -21,15 +21,33 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const isSpecialistMatch = (lawyer, cat) => {
+    const c = String(cat || '').toLowerCase();
+    const inCats = (lawyer.practiceCategories || []).some((p) => p.toLowerCase().includes(c) || c.includes(p.toLowerCase()));
+    const inSpec = String(lawyer.specialization || '').toLowerCase().includes(c);
+    return inCats || inSpec;
+  };
+
+  const matchingLawyers = lawyers.filter((l) => isSpecialistMatch(l, form.category));
+  const otherLawyers = lawyers.filter((l) => !isSpecialistMatch(l, form.category));
+
   useEffect(() => {
     api.get('/client/lawyers').then(({ data }) => {
       const list = data.lawyers || [];
       setLawyers(list);
-      if (!selectedLawyer?.lawyerId && !chosenLawyerId && list[0]) {
-        setChosenLawyerId(list[0].lawyerId);
+      if (!selectedLawyer?.lawyerId && !chosenLawyerId && list.length > 0) {
+        const match = list.find((l) => isSpecialistMatch(l, form.category));
+        setChosenLawyerId((match || list[0]).lawyerId);
       }
     }).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!selectedLawyer?.lawyerId && lawyers.length > 0) {
+      const match = lawyers.find((l) => isSpecialistMatch(l, form.category));
+      if (match) setChosenLawyerId(match.lawyerId);
+    }
+  }, [form.category, lawyers]);
 
   useEffect(() => {
     if (selectedLawyer?.lawyerId) {
@@ -117,7 +135,7 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
 
       <div>
         <label className="block text-xs font-medium text-slate-700 mb-1">
-          Send Request to Advocate (BCI Rule 36 Neutral List)
+          Send Request to Advocate (Specialists for {form.category} Prioritized • BCI Rule 36 Neutral)
         </label>
         <select
           value={chosenLawyerId}
@@ -125,11 +143,24 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
           className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"
         >
           <option value="">Save as Draft (No Advocate Assigned Yet)</option>
-          {lawyers.map((l) => (
-            <option key={l.lawyerId} value={l.lawyerId}>
-              {l.name} — {l.barEnrolmentNumber} ({l.city} • Enrolled {l.barEnrolmentYear})
-            </option>
-          ))}
+          {matchingLawyers.length > 0 && (
+            <optgroup label={`Matching ${form.category} Specialists`}>
+              {matchingLawyers.map((l) => (
+                <option key={l.lawyerId} value={l.lawyerId}>
+                  ★ {l.name} — {l.specialization || l.practiceCategories.join(', ')} ({l.city})
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {otherLawyers.length > 0 && (
+            <optgroup label="Other Registered Advocates">
+              {otherLawyers.map((l) => (
+                <option key={l.lawyerId} value={l.lawyerId}>
+                  {l.name} — {l.barEnrolmentNumber} ({l.city} • Enrolled {l.barEnrolmentYear})
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
       </div>
 

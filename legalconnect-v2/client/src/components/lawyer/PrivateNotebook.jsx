@@ -1,13 +1,68 @@
-import React, { useState } from 'react';
-import { Lock, Plus, Trash2 } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Lock, Plus, Trash2, Mic, MicOff } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function PrivateNotebook({ caseId, notes = [], onRefresh }) {
+  const { language } = useAuth();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
+  const recognitionRef = useRef(null);
+
+  const handleToggleVoice = () => {
+    setVoiceError('');
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListening(false);
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setVoiceError('Voice dictation is not supported in this browser. Please use Chrome or Edge.');
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    const localeMap = { en: 'en-IN', kn: 'kn-IN', hi: 'hi-IN', te: 'te-IN' };
+    recognition.lang = localeMap[language] || 'en-IN';
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onresult = (event) => {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          transcript += event.results[i][0].transcript + ' ';
+        }
+      }
+      if (transcript.trim()) {
+        setContent((prev) => (prev ? `${prev.trim()} ${transcript.trim()}` : transcript.trim()));
+      }
+    };
+
+    recognition.onerror = (e) => {
+      setVoiceError(`Microphone error: ${e.error}`);
+      setListening(false);
+    };
+
+    recognition.onend = () => {
+      setListening(false);
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+    setListening(true);
+  };
 
   const handleAdd = async (e) => {
     e.preventDefault();
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListening(false);
+    }
     await api.post(`/lawyer/cases/${caseId}/notes`, { title, content });
     setTitle('');
     setContent('');
@@ -21,7 +76,7 @@ export default function PrivateNotebook({ caseId, notes = [], onRefresh }) {
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
           <Lock className="w-4 h-4 text-amber-600" />
           Private Advocate Notebook
@@ -41,18 +96,35 @@ export default function PrivateNotebook({ caseId, notes = [], onRefresh }) {
         />
         <textarea
           required
-          rows={2}
-          placeholder="Private strategy, client briefing notes, or cross-examination points..."
+          rows={3}
+          placeholder="Type or dictate private strategy, client briefing notes, or cross-examination points..."
           value={content}
           onChange={(e) => setContent(e.target.value)}
           className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs"
         />
-        <button
-          type="submit"
-          className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1"
-        >
-          <Plus className="w-3.5 h-3.5" /> Save Private Note
-        </button>
+        {voiceError && (
+          <p className="text-[11px] text-red-600">{voiceError}</p>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="submit"
+            className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1"
+          >
+            <Plus className="w-3.5 h-3.5" /> Save Private Note
+          </button>
+          <button
+            type="button"
+            onClick={handleToggleVoice}
+            className={`text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 border transition ${
+              listening
+                ? 'bg-red-600 text-white border-red-600 animate-pulse'
+                : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+            }`}
+          >
+            {listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+            {listening ? 'Stop Voice Dictation' : 'Dictate Note by Voice'}
+          </button>
+        </div>
       </form>
 
       <div className="space-y-2">

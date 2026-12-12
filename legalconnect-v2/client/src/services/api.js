@@ -37,10 +37,13 @@ api.interceptors.response.use(
           sessionStorage.setItem('lc_refresh_token', data.refreshToken);
           originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
           return api(originalRequest);
-        } catch {
-          sessionStorage.removeItem('lc_access_token');
-          sessionStorage.removeItem('lc_refresh_token');
-          window.dispatchEvent(new Event('lc:session-expired'));
+        } catch (refreshErr) {
+          if (refreshErr.response?.status === 401 || refreshErr.response?.status === 403) {
+            sessionStorage.removeItem('lc_access_token');
+            sessionStorage.removeItem('lc_refresh_token');
+            sessionStorage.removeItem('lc_user');
+            window.dispatchEvent(new Event('lc:session-expired'));
+          }
         }
       }
     }
