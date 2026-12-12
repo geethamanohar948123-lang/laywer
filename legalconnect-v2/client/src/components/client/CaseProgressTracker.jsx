@@ -143,13 +143,13 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
 
   const flowSteps = [
     {
-      label: '1. Intake & AI Facts',
+      label: t.client.step1,
       done: true,
       active: c.status === 'DRAFT',
       sub: c.applicableRegime === 'NEW_CRIMINAL_LAWS_2023' ? 'BNS / BNSS / BSA' : 'IPC / CrPC / IEA',
     },
     {
-      label: '2. 48h SLA & NOC Check',
+      label: t.client.step2,
       done: ['ACTIVE', 'TRANSFER_PENDING', 'CLOSED'].includes(c.status),
       active: c.status === 'PENDING_LAWYER_ACCEPTANCE',
       expired: c.status === 'EXPIRED',
@@ -161,13 +161,13 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
           : 'NOC & Conflict Cleared',
     },
     {
-      label: '3. Active Representation',
+      label: t.client.step3,
       done: c.status === 'CLOSED' || courtReports.length > 0,
       active: ['ACTIVE', 'TRANSFER_PENDING'].includes(c.status),
       sub: c.activeLawyerId?.name || 'Awaiting Advocate',
     },
     {
-      label: '4. Evidence & Resolution',
+      label: t.client.step4,
       done: c.status === 'CLOSED' || records.some((r) => r.recordSource === 'IO_VERIFIED'),
       active: records.length > 0,
       sub: `${records.length} Record(s)`,
@@ -207,10 +207,10 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
       <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            Live Case Progress & Standing
+            {t.client.progressTitle}
           </div>
           <div className="text-xs font-bold text-slate-900">
-            {progressInfo.pct}% Complete — <span className="font-semibold text-indigo-700">{progressInfo.label}</span>
+            {progressInfo.pct}% {t.client.complete} — <span className="font-semibold text-indigo-700">{progressInfo.label}</span>
           </div>
         </div>
 
@@ -325,7 +325,7 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
               onClick={handleDownloadBrief}
               className="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 border border-slate-200"
             >
-              <Download className="w-3.5 h-3.5" /> Case Brief
+              <Download className="w-3.5 h-3.5" /> {t.client.caseBrief}
             </button>
 
             {(!c.activeLawyerId || c.status === 'EXPIRED') && lawyers.length > 0 && (
@@ -360,7 +360,7 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
                   className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
-                  {assigning ? 'Sending...' : 'Send Request'}
+                  {assigning ? '...' : t.client.sendRequest}
                 </button>
               </div>
             )}
@@ -378,7 +378,7 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
         </div>
 
         <div className="mt-4 bg-slate-50 border border-slate-200 rounded-lg p-3">
-          <p className="text-[11px] font-semibold text-slate-500 uppercase">Immutable Raw Intake Narrative</p>
+          <p className="text-[11px] font-semibold text-slate-500 uppercase">{t.client.immutableHeading}</p>
           <p className="text-xs text-slate-800 mt-1">{c.rawNarrative}</p>
         </div>
 
@@ -386,7 +386,7 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-bold text-indigo-900 uppercase flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5" />
-              Multilingual Case Overview (Text & Audio)
+              {t.client.multilingualOverview}
             </span>
             <div className="flex items-center gap-2">
               <select
@@ -413,7 +413,7 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
                 }`}
               >
                 {isSpeaking ? <Square className="w-3 h-3" /> : <Volume2 className="w-3.5 h-3.5" />}
-                {isSpeaking ? 'Stop Audio' : 'Listen Overview'}
+                {isSpeaking ? t.client.stopAudio : t.client.listenOverview}
               </button>
             </div>
           </div>
@@ -426,11 +426,11 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
         <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 space-y-3">
           <h4 className="text-sm font-bold text-slate-800 flex items-center gap-2">
             <FileText className="w-4 h-4 text-slate-600" />
-            Case Records & Evidence (Disclosure-Gated)
+            {t.client.caseRecords}
           </h4>
           {records.length === 0 ? (
             <p className="text-xs text-slate-500">
-              No records yet. Upload a certified copy on the right even if Police IO has not linked records.
+              {t.client.noRecords}
             </p>
           ) : (
             <div className="space-y-2.5">
@@ -449,7 +449,7 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
                     onClick={() => setViewingRecord(rec)}
                     className="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5"
                   >
-                    <Eye className="w-3.5 h-3.5" /> Secure View
+                    <Eye className="w-3.5 h-3.5" /> {t.client.secureView}
                   </button>
                 </div>
               ))}
@@ -493,7 +493,7 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
             disabled={uploading}
             className="w-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold py-2 rounded-lg"
           >
-            {uploading ? 'Encrypting & Hashing...' : 'Upload Unverified Copy'}
+            {uploading ? '...' : t.client.uploadBtn}
           </button>
           {uploadMsg && <p className="text-[11px] text-emerald-700">{uploadMsg}</p>}
         </form>
@@ -502,9 +502,9 @@ export default function CaseProgressTracker({ detail, onRefresh }) {
       {/* Shared Court Reports & Audit Trail */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-          <h4 className="text-sm font-bold text-slate-800">Shared Court Reports & Hearings</h4>
+          <h4 className="text-sm font-bold text-slate-800">{t.client.sharedCourtReports}</h4>
           {courtReports.length === 0 ? (
-            <p className="text-xs text-slate-500">No court reports shared yet.</p>
+            <p className="text-xs text-slate-500">{t.client.noCourtReports}</p>
           ) : (
             courtReports.map((rep) => (
               <div key={rep._id} className="border border-slate-200 rounded-lg p-3 text-xs space-y-1">

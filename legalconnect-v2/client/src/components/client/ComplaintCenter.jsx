@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { LifeBuoy, Send, CheckCircle2 } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function ComplaintCenter({ cases = [] }) {
+  const { t } = useAuth();
   const [complaints, setComplaints] = useState([]);
   const [caseId, setCaseId] = useState('');
   const [category, setCategory] = useState('SLA_DELAY');
@@ -44,7 +46,7 @@ export default function ComplaintCenter({ cases = [] }) {
       <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
           <LifeBuoy className="w-4 h-4 text-amber-600" />
-          Raise Service / Compliance Escalation
+          {t.client.raiseEscalation}
         </h3>
         <p className="text-xs text-slate-500">
           Report 48h SLA delays, NOC transfer disputes, or evidence integrity concerns.
@@ -99,7 +101,7 @@ export default function ComplaintCenter({ cases = [] }) {
           className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5"
         >
           <Send className="w-3.5 h-3.5" />
-          {loading ? 'Submitting...' : 'Submit Escalation'}
+          {loading ? '...' : t.client.submitEscalation}
         </button>
 
         {msg && (
@@ -110,7 +112,7 @@ export default function ComplaintCenter({ cases = [] }) {
       </form>
 
       <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
-        <h3 className="text-sm font-bold text-slate-900">My Escalations & Tickets</h3>
+        <h3 className="text-sm font-bold text-slate-900">{t.client.myEscalations}</h3>
         {complaints.length === 0 ? (
           <p className="text-xs text-slate-500">No escalations filed.</p>
         ) : (

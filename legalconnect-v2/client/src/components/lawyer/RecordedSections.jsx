@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { BookOpen, Plus, Trash2 } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function RecordedSections({ caseId, sections = [], isActiveLawyer, onRefresh }) {
+  const { t } = useAuth();
   const [form, setForm] = useState({
     act: 'Bharatiya Nyaya Sanhita, 2023',
     shortCode: 'BNS',
@@ -27,7 +29,7 @@ export default function RecordedSections({ caseId, sections = [], isActiveLawyer
     <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
       <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
         <BookOpen className="w-4 h-4 text-slate-600" />
-        Recorded Statutory Sections & Precedents
+        {t.lawyer.recordedSections}
       </h4>
 
       {sections.length === 0 ? (
@@ -91,7 +93,7 @@ export default function RecordedSections({ caseId, sections = [], isActiveLawyer
             type="submit"
             className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg px-3 py-1.5 flex items-center justify-center gap-1"
           >
-            <Plus className="w-3.5 h-3.5" /> Add Section
+            <Plus className="w-3.5 h-3.5" /> {t.lawyer.addSection}
           </button>
         </form>
       )}

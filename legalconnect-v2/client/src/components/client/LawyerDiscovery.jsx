@@ -99,7 +99,7 @@ export default function LawyerDiscovery({ selectedLawyerId, onSelectLawyer, case
             onClick={fetchLawyers}
             className="bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1 shrink-0"
           >
-            <Search className="w-3.5 h-3.5" /> Filter
+            <Search className="w-3.5 h-3.5" /> {t.client.filter}
           </button>
         </div>
       </div>
@@ -174,14 +174,14 @@ export default function LawyerDiscovery({ selectedLawyerId, onSelectLawyer, case
                       onClick={() => setBriefLawyer(lawyer)}
                       className="py-1.5 px-2 rounded-lg text-[11px] font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1"
                     >
-                      <FileText className="w-3.5 h-3.5" /> Advocate Brief
+                      <FileText className="w-3.5 h-3.5" /> {t.client.advocateBrief}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConsultLawyer(lawyer)}
                       className="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 flex items-center justify-center gap-1"
                     >
-                      <Video className="w-3.5 h-3.5" /> Consult Online
+                      <Video className="w-3.5 h-3.5" /> {t.client.consultOnline}
                     </button>
                   </div>
 
@@ -195,7 +195,7 @@ export default function LawyerDiscovery({ selectedLawyerId, onSelectLawyer, case
                       }`}
                     >
                       {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
-                      {isSelected ? 'Selected Advocate' : 'Select Advocate for Case'}
+                      {isSelected ? t.client.selectedAdvocate : t.client.selectAdvocate}
                     </button>
                   )}
                 </div>

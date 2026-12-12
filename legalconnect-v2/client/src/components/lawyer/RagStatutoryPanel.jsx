@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Sparkles, Pin, AlertCircle, CheckCircle2 } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function RagStatutoryPanel({ caseDoc, analyses = [], isActiveLawyer, onRefresh }) {
+  const { t } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -48,7 +50,7 @@ export default function RagStatutoryPanel({ caseDoc, analyses = [], isActiveLawy
         <div>
           <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-indigo-600" />
-            Explainable Statutory RAG Mapper
+            {t.lawyer.ragPanel}
           </h4>
           <p className="text-[11px] text-slate-500">
             Transitional Filter: Incident Date {new Date(caseDoc.incidentDate).toLocaleDateString()} →{' '}
@@ -62,7 +64,7 @@ export default function RagStatutoryPanel({ caseDoc, analyses = [], isActiveLawy
           className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5"
         >
           <Sparkles className="w-3.5 h-3.5" />
-          {loading ? 'Analyzing Bare Acts...' : 'Run Statutory RAG'}
+          {loading ? '...' : t.lawyer.runRag}
         </button>
       </div>
 

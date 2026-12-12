@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { ShieldPlus } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function EvidencePublisher({ caseDoc, onPublished }) {
+  const { t } = useAuth();
   const [recordType, setRecordType] = useState('FIR');
   const [title, setTitle] = useState('');
   const [disclosureClass, setDisclosureClass] = useState('CLIENT_AND_LAWYER');
@@ -41,7 +43,7 @@ export default function EvidencePublisher({ caseDoc, onPublished }) {
     <form onSubmit={handlePublish} className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
       <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
         <ShieldPlus className="w-4 h-4 text-emerald-600" />
-        Publish IO-Verified Record & Disclosure Gate
+        {t.police.publishEvidence}
       </h4>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -104,7 +106,7 @@ export default function EvidencePublisher({ caseDoc, onPublished }) {
         disabled={loading}
         className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg"
       >
-        {loading ? 'Hashing & Publishing...' : 'Publish IO_VERIFIED Record'}
+        {loading ? '...' : t.police.publishBtn}
       </button>
       {msg && <p className="text-xs text-emerald-700">{msg}</p>}
     </form>

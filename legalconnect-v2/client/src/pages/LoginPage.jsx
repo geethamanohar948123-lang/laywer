@@ -5,7 +5,7 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
-  const { login, register, sessionAlert } = useAuth();
+  const { login, register, sessionAlert, t } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
   const [email, setEmail] = useState('');
@@ -106,37 +106,36 @@ export default function LoginPage() {
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2 bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold px-3 py-1 rounded-full">
               <Scale className="w-3.5 h-3.5" />
-              Independent Legal Coordination
+              {t.login.heroBadge}
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold font-serif-legal leading-tight">
-              Justice Coordination, Built on{' '}
-              <span className="text-amber-400">Cryptographic Trust.</span>
+              {t.login.heroTitle}
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Vakilsab connects Clients, Advocates, and Investigation Officers across three isolated portals—without replacing CCTNS or e-Courts.
+              {t.login.heroDesc}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8">
             <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-1">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <div className="text-xs font-bold">SHA-256 & 5-Min HMAC</div>
-              <p className="text-[11px] text-slate-400">AES-256-GCM encrypted vault with zero public URLs.</p>
+              <div className="text-xs font-bold">{t.login.pillar1Title}</div>
+              <p className="text-[11px] text-slate-400">{t.login.pillar1Desc}</p>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-1">
               <Sparkles className="w-4 h-4 text-amber-400" />
-              <div className="text-xs font-bold">BNS / IPC RAG Filter</div>
-              <p className="text-[11px] text-slate-400">Auto-maps statutes by incident date (July 1, 2024).</p>
+              <div className="text-xs font-bold">{t.login.pillar2Title}</div>
+              <p className="text-[11px] text-slate-400">{t.login.pillar2Desc}</p>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-1">
               <FileCheck2 className="w-4 h-4 text-indigo-300" />
-              <div className="text-xs font-bold">BCI Rule 36 Neutral</div>
-              <p className="text-[11px] text-slate-400">Unranked advocate discovery & Court-Order NOC override.</p>
+              <div className="text-xs font-bold">{t.login.pillar3Title}</div>
+              <p className="text-[11px] text-slate-400">{t.login.pillar3Desc}</p>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-1">
               <Globe className="w-4 h-4 text-sky-300" />
-              <div className="text-xs font-bold">4-Language Voice & Text</div>
-              <p className="text-[11px] text-slate-400">English, ಕನ್ನಡ, हिन्दी, and తెలుగు case overviews.</p>
+              <div className="text-xs font-bold">{t.login.pillar4Title}</div>
+              <p className="text-[11px] text-slate-400">{t.login.pillar4Desc}</p>
             </div>
           </div>
         </div>
@@ -147,9 +146,9 @@ export default function LoginPage() {
             <div className="inline-flex p-3 bg-gradient-to-br from-slate-900 to-indigo-950 rounded-2xl text-amber-400 mb-1 shadow-md">
               <Scale className="w-7 h-7" />
             </div>
-            <h2 className="text-2xl font-bold font-serif-legal text-slate-900">Sign in to Vakilsab</h2>
+            <h2 className="text-2xl font-bold font-serif-legal text-slate-900">{t.login.title}</h2>
             <p className="text-xs text-slate-500">
-              Role-based access for Clients, Advocates, and Investigation Officers
+              {t.login.subtitle}
             </p>
           </div>
 
@@ -165,7 +164,7 @@ export default function LoginPage() {
               mode === 'login' ? 'bg-white shadow text-slate-900' : 'text-slate-500'
             }`}
           >
-            Sign In
+            {t.login.signIn}
           </button>
           <button
             type="button"
@@ -178,7 +177,7 @@ export default function LoginPage() {
               mode === 'register' ? 'bg-white shadow text-slate-900' : 'text-slate-500'
             }`}
           >
-            Create Account
+            {t.login.createAccount}
           </button>
         </div>
 
@@ -206,13 +205,13 @@ export default function LoginPage() {
           !otpSent ? (
             <form onSubmit={handleSendOtp} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Registered Email *</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">{t.login.registeredEmail}</label>
                 <input
                   required
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your account email"
+                  placeholder={t.login.email}
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
                 />
               </div>
@@ -222,51 +221,49 @@ export default function LoginPage() {
                 className="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-lg flex items-center justify-center gap-1.5"
               >
                 <KeyRound className="w-3.5 h-3.5" />
-                {loading ? 'Sending OTP...' : 'Send 6-Digit OTP to Email'}
+                {loading ? '...' : t.login.sendOtp}
               </button>
               <button
                 type="button"
                 onClick={() => setMode('login')}
                 className="w-full text-xs text-slate-600 hover:underline py-1"
               >
-                Back to Sign In
+                {t.login.backToSignIn}
               </button>
             </form>
           ) : (
             <form onSubmit={handleResetPassword} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">6-Digit OTP *</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">{t.login.enterOtp}</label>
                 <input
                   required
                   type="text"
                   maxLength={6}
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
-                  placeholder="Enter 6-digit OTP"
+                  placeholder="6-digit OTP"
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono tracking-widest"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">New Password *</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">{t.login.newPassword}</label>
                 <input
                   required
                   type="password"
                   minLength={6}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Minimum 6 characters"
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Confirm New Password *</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">{t.login.confirmPassword}</label>
                 <input
                   required
                   type="password"
                   minLength={6}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter new password"
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
                 />
               </div>
@@ -275,14 +272,14 @@ export default function LoginPage() {
                 disabled={loading}
                 className="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold py-2.5 rounded-lg"
               >
-                {loading ? 'Updating Password...' : 'Confirm & Reset Password'}
+                {loading ? '...' : t.login.resetBtn}
               </button>
               <button
                 type="button"
                 onClick={() => setOtpSent(false)}
                 className="w-full text-xs text-slate-600 hover:underline py-1"
               >
-                Resend OTP / Change Email
+                {t.login.resendOtp}
               </button>
             </form>
           )
@@ -291,7 +288,7 @@ export default function LoginPage() {
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Full Name *</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">{t.login.fullName}</label>
                   <input
                     required
                     type="text"
@@ -303,7 +300,7 @@ export default function LoginPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Role</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">{t.login.role}</label>
                     <select
                       value={role}
                       onChange={(e) => setRole(e.target.value)}
@@ -315,7 +312,7 @@ export default function LoginPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">City</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">{t.login.city}</label>
                     <input
                       type="text"
                       value={city}
@@ -327,7 +324,7 @@ export default function LoginPage() {
                 {role === 'Lawyer' && (
                   <div>
                     <label className="block text-xs font-medium text-slate-700 mb-1">
-                      Bar Enrolment Number (Optional)
+                      {t.login.barEnrolment}
                     </label>
                     <input
                       type="text"
@@ -341,7 +338,7 @@ export default function LoginPage() {
               </>
             )}
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Email</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">{t.login.email}</label>
               <input
                 required
                 type="email"
@@ -352,7 +349,7 @@ export default function LoginPage() {
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-medium text-slate-700">Password</label>
+                <label className="block text-xs font-medium text-slate-700">{t.login.password}</label>
                 {mode === 'login' && (
                   <button
                     type="button"
@@ -364,7 +361,7 @@ export default function LoginPage() {
                     }}
                     className="text-[11px] font-semibold text-indigo-700 hover:underline"
                   >
-                    Forgot Password?
+                    {t.login.forgotPassword}
                   </button>
                 )}
               </div>
@@ -382,7 +379,7 @@ export default function LoginPage() {
               className="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-lg flex items-center justify-center gap-1.5"
             >
               {mode === 'login' ? <Lock className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
-              {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
+              {loading ? '...' : mode === 'login' ? t.login.signIn : t.login.createAccount}
             </button>
           </form>
         )}

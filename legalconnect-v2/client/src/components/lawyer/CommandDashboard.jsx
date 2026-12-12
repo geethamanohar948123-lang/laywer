@@ -1,8 +1,10 @@
 import React from 'react';
 import { Bell, Calendar, ArrowRightLeft, Briefcase, AlertTriangle, Video, ExternalLink } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests, onRefresh }) {
+  const { t } = useAuth();
   const {
     incomingRequests = [],
     openRequests = [],
@@ -35,7 +37,7 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
           className="bg-white rounded-xl border border-slate-200 p-4 cursor-pointer hover:border-amber-400 transition"
         >
           <div className="flex items-center justify-between text-slate-500 text-xs">
-            <span>Pending Requests</span>
+            <span>{t.lawyer.pendingRequests}</span>
             <Bell className="w-4 h-4 text-amber-500" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{totalRequests}</div>
@@ -50,7 +52,7 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
 
         <div className="bg-white rounded-xl border border-slate-200 p-4">
           <div className="flex items-center justify-between text-slate-500 text-xs">
-            <span>Active Cases</span>
+            <span>{t.lawyer.activeCases}</span>
             <Briefcase className="w-4 h-4 text-indigo-600" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{activeCases.length}</div>
@@ -62,7 +64,7 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
           className="bg-white rounded-xl border border-slate-200 p-4 cursor-pointer hover:border-amber-400 transition"
         >
           <div className="flex items-center justify-between text-slate-500 text-xs">
-            <span>Pending NOC Transfers</span>
+            <span>{t.lawyer.pendingNocs}</span>
             <ArrowRightLeft className="w-4 h-4 text-amber-600" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{pendingNocs.length}</div>
@@ -71,7 +73,7 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
 
         <div className="bg-white rounded-xl border border-slate-200 p-4">
           <div className="flex items-center justify-between text-slate-500 text-xs">
-            <span>Upcoming Hearings</span>
+            <span>{t.lawyer.upcomingHearings}</span>
             <Calendar className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{upcomingHearings.length}</div>
@@ -81,7 +83,7 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-          <h3 className="text-sm font-bold text-slate-900">Active Case Dockets</h3>
+          <h3 className="text-sm font-bold text-slate-900">{t.lawyer.activeDockets}</h3>
           {activeCases.length === 0 ? (
             <p className="text-xs text-slate-500">No active cases assigned yet.</p>
           ) : (
@@ -117,10 +119,10 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
                       onClick={(e) => handleCloseFromDashboard(e, c._id)}
                       className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg"
                     >
-                      Close Case
+                      {t.lawyer.closeCase}
                     </button>
                     <button className="text-xs font-semibold text-indigo-700 hover:underline">
-                      Open Workspace →
+                      {t.lawyer.openWorkspace}
                     </button>
                   </div>
                 </div>
@@ -157,7 +159,7 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
       <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
           <Video className="w-4 h-4 text-indigo-600" />
-          Online Consultation Appointments
+          {t.lawyer.onlineConsultations}
         </h3>
         {consultations.length === 0 ? (
           <p className="text-xs text-slate-500">No online consultation appointments booked yet.</p>
@@ -184,7 +186,7 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
                       onClick={() => handleConsultationStatus(con._id, 'CONFIRMED')}
                       className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold"
                     >
-                      Confirm
+                      {t.lawyer.confirm}
                     </button>
                   )}
                   {con.meetingLink && (
@@ -194,7 +196,7 @@ export default function CommandDashboard({ dashboard, onOpenCase, onGoToRequests
                       rel="noreferrer"
                       className="bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1"
                     >
-                      Join Call <ExternalLink className="w-3 h-3" />
+                      {t.client.joinCall} <ExternalLink className="w-3 h-3" />
                     </a>
                   )}
                 </div>

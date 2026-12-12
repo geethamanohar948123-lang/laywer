@@ -90,7 +90,7 @@ export default function LawyerPortal() {
       <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-lg border border-slate-800 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-            Advocate Command & Statutory RAG
+            {t.lawyer.portalSubtitle}
           </span>
           <h2 className="text-2xl font-bold font-serif-legal mt-0.5">{t.nav.lawyerPortal}</h2>
         </div>
@@ -122,7 +122,7 @@ export default function LawyerPortal() {
               tab === 'consultations' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
-            <Video className="w-4 h-4" /> Online Consultations
+            <Video className="w-4 h-4" /> {t.lawyer.onlineConsultations}
             {pendingConsultationsCount > 0 && (
               <span className="ml-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                 {pendingConsultationsCount}
@@ -143,7 +143,7 @@ export default function LawyerPortal() {
               tab === 'profile' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
-            <UserCog className="w-4 h-4" /> My Profile
+            <UserCog className="w-4 h-4" /> {t.lawyer.myProfile}
           </button>
           <button
             onClick={() => setTab('history')}
@@ -233,7 +233,7 @@ export default function LawyerPortal() {
                       onClick={handleCloseCase}
                       className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5"
                     >
-                      <CheckCircle2 className="w-4 h-4" /> Close Case
+                      <CheckCircle2 className="w-4 h-4" /> {t.lawyer.closeCase}
                     </button>
                   )}
                 </div>

@@ -170,7 +170,7 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Case Title *</label>
+          <label className="block text-xs font-medium text-slate-700 mb-1">{t.client.caseTitle}</label>
           <input
             required
             type="text"
@@ -181,7 +181,7 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Category *</label>
+          <label className="block text-xs font-medium text-slate-700 mb-1">{t.client.category}</label>
           <select
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
@@ -195,7 +195,7 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Incident Date *</label>
+          <label className="block text-xs font-medium text-slate-700 mb-1">{t.client.incidentDate}</label>
           <input
             required
             type="date"
@@ -208,7 +208,7 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">City</label>
+          <label className="block text-xs font-medium text-slate-700 mb-1">{t.login.city}</label>
           <input
             type="text"
             value={form.city}
@@ -217,7 +217,7 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">FIR Number (Optional)</label>
+          <label className="block text-xs font-medium text-slate-700 mb-1">{t.client.firNumber}</label>
           <input
             type="text"
             value={form.firNumber}
@@ -227,7 +227,7 @@ export default function SmartCaseForm({ selectedLawyer, onCaseCreated }) {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Police Station (Optional)</label>
+          <label className="block text-xs font-medium text-slate-700 mb-1">{t.client.policeStation}</label>
           <input
             type="text"
             value={form.policeStation}

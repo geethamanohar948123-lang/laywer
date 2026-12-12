@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Gavel, Eye, EyeOff, Plus } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function CourtReportsLog({ caseId, reports = [], isActiveLawyer, onRefresh }) {
+  const { t } = useAuth();
   const [form, setForm] = useState({
     courtName: '',
     hearingDate: new Date().toISOString().slice(0, 10),
@@ -23,7 +25,7 @@ export default function CourtReportsLog({ caseId, reports = [], isActiveLawyer, 
     <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
       <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
         <Gavel className="w-4 h-4 text-slate-600" />
-        Court Reports & Hearing Logs
+        {t.lawyer.courtReports}
       </h4>
 
       {isActiveLawyer && (
@@ -66,13 +68,13 @@ export default function CourtReportsLog({ caseId, reports = [], isActiveLawyer, 
                 checked={form.visibleToClient}
                 onChange={(e) => setForm({ ...form, visibleToClient: e.target.checked })}
               />
-              Share with Client Portal
+              {t.lawyer.shareWithClient}
             </label>
             <button
               type="submit"
               className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1"
             >
-              <Plus className="w-3.5 h-3.5" /> Log Court Report
+              <Plus className="w-3.5 h-3.5" /> {t.lawyer.logCourtReport}
             </button>
           </div>
         </form>

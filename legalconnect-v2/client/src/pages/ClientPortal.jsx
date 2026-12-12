@@ -66,7 +66,7 @@ export default function ClientPortal() {
       <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-lg border border-slate-800 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-            Citizen & Litigant Workspace
+            {t.client.portalSubtitle}
           </span>
           <h2 className="text-2xl font-bold font-serif-legal mt-0.5">{t.nav.clientPortal}</h2>
         </div>
@@ -101,7 +101,7 @@ export default function ClientPortal() {
               tab === 'consultations' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
-            <Video className="w-4 h-4" /> Online Consultations
+            <Video className="w-4 h-4" /> {t.client.onlineConsultations}
           </button>
           <button
             onClick={() => setTab('complaints')}
@@ -109,7 +109,7 @@ export default function ClientPortal() {
               tab === 'complaints' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
-            <LifeBuoy className="w-4 h-4" /> Support & Escalations
+            <LifeBuoy className="w-4 h-4" /> {t.client.supportEscalations}
           </button>
         </div>
       </div>
@@ -147,18 +147,18 @@ export default function ClientPortal() {
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Video className="w-4 h-4 text-indigo-600" />
-              My Online Advocate Consultations
+              {t.client.myConsultationsTitle}
             </h3>
             <button
               onClick={() => setTab('directory')}
               className="text-xs font-semibold text-indigo-700 hover:underline"
             >
-              + Book New Consultation
+              {t.client.bookNewConsultation}
             </button>
           </div>
           {consultations.length === 0 ? (
             <p className="text-xs text-slate-500">
-              No online consultations booked yet. Open the Advocate Directory to schedule one.
+              {t.client.noConsultations}
             </p>
           ) : (
             <div className="space-y-2.5">
@@ -197,7 +197,7 @@ export default function ClientPortal() {
                       rel="noreferrer"
                       className="bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1"
                     >
-                      Join Online Call <ExternalLink className="w-3.5 h-3.5" />
+                      {t.client.joinCall} <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
                 </div>
@@ -212,7 +212,7 @@ export default function ClientPortal() {
       {tab === 'cases' && (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
           <div className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">My Dockets</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">{t.client.myDockets}</h3>
             {cases.map((c) => (
               <div
                 key={c._id}

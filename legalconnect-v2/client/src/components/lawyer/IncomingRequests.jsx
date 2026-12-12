@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, XCircle, ShieldCheck, ArrowRightLeft } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function IncomingRequests({
   incomingRequests = [],
@@ -9,6 +10,7 @@ export default function IncomingRequests({
   onRefresh,
   onCaseAccepted,
 }) {
+  const { t } = useAuth();
   const [conflictConfirmed, setConflictConfirmed] = useState({});
   const [nocConfirmed, setNocConfirmed] = useState({});
   const [loadingId, setLoadingId] = useState('');
@@ -82,7 +84,7 @@ export default function IncomingRequests({
             onClick={onRefresh}
             className="text-xs font-semibold text-indigo-700 hover:underline"
           >
-            Refresh Requests
+            {t.lawyer.refreshRequests}
           </button>
         </div>
         {allRequests.length === 0 ? (
@@ -128,7 +130,7 @@ export default function IncomingRequests({
                     className="rounded border-slate-300"
                   />
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  I confirm no conflict of interest exists with the opposing party.
+                  {t.lawyer.conflictLabel}
                 </label>
 
                 <label className="flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer">
@@ -141,7 +143,7 @@ export default function IncomingRequests({
                     className="rounded border-slate-300"
                   />
                   <ShieldCheck className="w-4 h-4 text-indigo-600" />
-                  I confirm Client Representation Consent / NOC clearance before accessing full client data.
+                  {t.lawyer.nocLabel}
                 </label>
 
                 <div className="flex gap-2 pt-1">
@@ -151,7 +153,7 @@ export default function IncomingRequests({
                     className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-1.5 rounded-lg flex items-center gap-1.5"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    {loadingId === req.caseId ? 'Accepting...' : 'Accept Case & Open Workspace'}
+                    {loadingId === req.caseId ? '...' : t.lawyer.acceptAndOpen}
                   </button>
                   {!req.isOpenPool && (
                     <button
@@ -159,7 +161,7 @@ export default function IncomingRequests({
                       onClick={() => handleRespond(req.caseId, 'DECLINE')}
                       className="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-4 py-1.5 rounded-lg flex items-center gap-1.5"
                     >
-                      <XCircle className="w-3.5 h-3.5" /> Decline
+                      <XCircle className="w-3.5 h-3.5" /> {t.lawyer.decline}
                     </button>
                   )}
                 </div>

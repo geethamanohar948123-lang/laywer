@@ -55,7 +55,7 @@ export default function PolicePortal() {
       <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950 text-white rounded-2xl p-5 shadow-lg border border-slate-800 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-            Investigation Officer & Evidence Vault
+            {t.police.portalSubtitle}
           </span>
           <h2 className="text-2xl font-bold font-serif-legal mt-0.5 flex items-center gap-2.5">
             <Shield className="w-6 h-6 text-emerald-400" />
@@ -63,7 +63,7 @@ export default function PolicePortal() {
           </h2>
         </div>
         <span className="text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-full font-medium">
-          Disclosure-Gated Publishing & OCR Verification
+          {t.police.badge}
         </span>
       </div>
 
@@ -71,7 +71,7 @@ export default function PolicePortal() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="space-y-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Matched Cases</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">{t.police.matchedCases}</h3>
           {cases.map((c) => (
             <div
               key={c._id}
@@ -104,7 +104,7 @@ export default function PolicePortal() {
 
               <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
                 <h4 className="text-sm font-bold text-slate-900">
-                  Case Evidence Ledger ({selectedCase.systemCaseId})
+                  {t.police.evidenceLedger} ({selectedCase.systemCaseId})
                 </h4>
                 {records.map((rec) => (
                   <div
@@ -128,13 +128,13 @@ export default function PolicePortal() {
                         onClick={() => setOcrRecord(rec)}
                         className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1"
                       >
-                        <FileSearch className="w-3.5 h-3.5" /> OCR Review
+                        <FileSearch className="w-3.5 h-3.5" /> {t.police.ocrReview}
                       </button>
                       <button
                         onClick={() => setViewingRecord(rec)}
                         className="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1"
                       >
-                        <Eye className="w-3.5 h-3.5" /> View
+                        <Eye className="w-3.5 h-3.5" /> {t.police.view}
                       </button>
                     </div>
                   </div>

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Video, CheckCircle2, XCircle, ExternalLink, RefreshCw, Calendar, Clock } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function OnlineConsultations({ consultations = [], onRefresh }) {
+  const { t } = useAuth();
   const [filter, setFilter] = useState('ALL');
   const [loadingId, setLoadingId] = useState('');
   const [error, setError] = useState('');
@@ -33,7 +35,7 @@ export default function OnlineConsultations({ consultations = [], onRefresh }) {
           <div>
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Video className="w-5 h-5 text-indigo-600" />
-              Online Consultation Requests & Appointments
+              {t.lawyer.onlineConsultations}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
               Pending Requests: <span className="font-semibold text-amber-700">{pendingCount}</span> • Confirmed:{' '}
@@ -59,7 +61,7 @@ export default function OnlineConsultations({ consultations = [], onRefresh }) {
               onClick={onRefresh}
               className="px-3 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 flex items-center gap-1"
             >
-              <RefreshCw className="w-3 h-3" /> Refresh
+              <RefreshCw className="w-3 h-3" /> {t.lawyer.refreshRequests}
             </button>
           </div>
         </div>
@@ -129,14 +131,14 @@ export default function OnlineConsultations({ consultations = [], onRefresh }) {
                         onClick={() => handleStatus(con._id, 'CONFIRMED')}
                         className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Confirm
+                        <CheckCircle2 className="w-3.5 h-3.5" /> {t.lawyer.confirm}
                       </button>
                       <button
                         disabled={loadingId === con._id}
                         onClick={() => handleStatus(con._id, 'CANCELLED')}
                         className="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1"
                       >
-                        <XCircle className="w-3.5 h-3.5" /> Decline
+                        <XCircle className="w-3.5 h-3.5" /> {t.lawyer.decline}
                       </button>
                     </>
                   )}
@@ -146,7 +148,7 @@ export default function OnlineConsultations({ consultations = [], onRefresh }) {
                       onClick={() => handleStatus(con._id, 'COMPLETED')}
                       className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg"
                     >
-                      Mark Completed
+                      {t.lawyer.markCompleted}
                     </button>
                   )}
                   {con.meetingLink && con.status !== 'CANCELLED' && (
@@ -156,7 +158,7 @@ export default function OnlineConsultations({ consultations = [], onRefresh }) {
                       rel="noreferrer"
                       className="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1"
                     >
-                      Join Online Call <ExternalLink className="w-3.5 h-3.5" />
+                      {t.client.joinCall} <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
                 </div>

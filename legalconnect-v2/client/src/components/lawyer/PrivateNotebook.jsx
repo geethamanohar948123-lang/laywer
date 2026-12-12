@@ -4,7 +4,7 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
 export default function PrivateNotebook({ caseId, notes = [], onRefresh }) {
-  const { language } = useAuth();
+  const { language, t } = useAuth();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [listening, setListening] = useState(false);
@@ -79,7 +79,7 @@ export default function PrivateNotebook({ caseId, notes = [], onRefresh }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
           <Lock className="w-4 h-4 text-amber-600" />
-          Private Advocate Notebook
+          {t.lawyer.privateNotebook}
         </h4>
         <span className="text-[11px] bg-slate-900 text-amber-300 px-2 py-0.5 rounded-full font-medium">
           Strictly Isolated (Never Leaked on NOC Transfer)
@@ -110,7 +110,7 @@ export default function PrivateNotebook({ caseId, notes = [], onRefresh }) {
             type="submit"
             className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1"
           >
-            <Plus className="w-3.5 h-3.5" /> Save Private Note
+            <Plus className="w-3.5 h-3.5" /> {t.lawyer.saveNote}
           </button>
           <button
             type="button"
@@ -122,7 +122,7 @@ export default function PrivateNotebook({ caseId, notes = [], onRefresh }) {
             }`}
           >
             {listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-            {listening ? 'Stop Voice Dictation' : 'Dictate Note by Voice'}
+            {listening ? t.lawyer.stopVoice : t.lawyer.dictateVoice}
           </button>
         </div>
       </form>

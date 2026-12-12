@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { UserCircle, Camera, RotateCcw, Save, CheckCircle2 } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function AdvocateProfile({ onUpdated }) {
+  const { t } = useAuth();
   const [userInfo, setUserInfo] = useState(null);
   const [form, setForm] = useState({
     profilePic: '',
@@ -102,7 +104,7 @@ export default function AdvocateProfile({ onUpdated }) {
     <form onSubmit={handleSave} className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
-          <h3 className="text-base font-bold text-slate-900">Advocate Profile & Specification</h3>
+          <h3 className="text-base font-bold text-slate-900">{t.lawyer.profileTitle}</h3>
           <p className="text-xs text-slate-500">
             BCI Rule 36 Compliant: Factual profile details visible to Clients in the Advocate Directory.
           </p>
@@ -142,7 +144,7 @@ export default function AdvocateProfile({ onUpdated }) {
           <div className="flex flex-wrap gap-2">
             <label className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer inline-flex items-center gap-1.5">
               <Camera className="w-3.5 h-3.5" />
-              Upload Photo
+              {t.lawyer.uploadPhoto}
               <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
             </label>
             {form.profilePic && (
@@ -151,7 +153,7 @@ export default function AdvocateProfile({ onUpdated }) {
                 onClick={() => setForm({ ...form, profilePic: '' })}
                 className="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-lg inline-flex items-center gap-1.5"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset to Default
+                <RotateCcw className="w-3.5 h-3.5" /> {t.lawyer.resetPhoto}
               </button>
             )}
           </div>
@@ -263,7 +265,7 @@ export default function AdvocateProfile({ onUpdated }) {
         className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-5 py-2.5 rounded-lg inline-flex items-center gap-1.5"
       >
         <Save className="w-4 h-4" />
-        {saving ? 'Saving Profile...' : 'Save Profile & Specification'}
+        {saving ? '...' : t.lawyer.saveProfile}
       </button>
     </form>
   );

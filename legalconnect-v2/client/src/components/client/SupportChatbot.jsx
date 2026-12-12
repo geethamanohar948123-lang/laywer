@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { MessageSquare, X, Send, Bot } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function SupportChatbot({ activeCaseId = null }) {
+  const { t } = useAuth();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -45,7 +47,7 @@ export default function SupportChatbot({ activeCaseId = null }) {
           className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-3 rounded-full shadow-xl border border-amber-400/40 flex items-center gap-2 text-xs font-semibold transition"
         >
           <MessageSquare className="w-4 h-4 text-amber-400" />
-          Client Support Chat
+          {t.client.chatbotBtn}
         </button>
       ) : (
         <div className="bg-white w-80 sm:w-96 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
@@ -53,8 +55,8 @@ export default function SupportChatbot({ activeCaseId = null }) {
             <div className="flex items-center gap-2">
               <Bot className="w-4 h-4 text-amber-400" />
               <div>
-                <div className="text-xs font-bold">Vakilsab Support Bot</div>
-                <div className="text-[10px] text-slate-400">24/7 Case & Platform Help</div>
+                <div className="text-xs font-bold">{t.client.chatbotTitle}</div>
+                <div className="text-[10px] text-slate-400">{t.client.chatbotSub}</div>
               </div>
             </div>
             <button onClick={() => setOpen(false)} className="text-slate-400 hover:text-white">
@@ -87,7 +89,7 @@ export default function SupportChatbot({ activeCaseId = null }) {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about consultations, NOC, BNS..."
+              placeholder={t.client.chatbotPlaceholder}
               className="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs"
             />
             <button
