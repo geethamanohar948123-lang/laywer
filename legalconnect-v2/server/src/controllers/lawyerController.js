@@ -629,6 +629,37 @@ async function updateMyProfile(req, res) {
   }
 }
 
+async function closeCase(req, res) {
+  try {
+    if (!req.isActiveLawyer) {
+      return res.status(403).json({ error: 'Only the active advocate can close this case' });
+    }
+    const { resolutionSummary = 'Case resolved and closed by advocate' } = req.body || {};
+    const caseDoc = req.caseDoc;
+    caseDoc.status = 'CLOSED';
+    await caseDoc.save();
+
+    await CaseAssignment.updateMany(
+      { caseId: caseDoc._id, lawyerId: req.user._id, status: 'ACCEPTED' },
+      { $set: { status: 'COMPLETED', endedAt: new Date(), endReason: resolutionSummary } }
+    );
+
+    await appendAuditEvent({
+      caseId: caseDoc._id,
+      actorUserId: req.user._id,
+      actorRole: req.user.role,
+      action: 'CASE_CLOSED_BY_LAWYER',
+      resourceType: 'Case',
+      resourceId: caseDoc.systemCaseId,
+      details: { resolutionSummary },
+    });
+
+    res.json({ case: caseDoc });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
 module.exports = {
   getDashboard,
   respondToRequest,
@@ -645,4 +676,5 @@ module.exports = {
   updateConsultationStatus,
   getMyProfile,
   updateMyProfile,
+  closeCase,
 };

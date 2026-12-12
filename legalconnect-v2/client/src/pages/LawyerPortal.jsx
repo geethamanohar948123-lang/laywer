@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { LayoutDashboard, Inbox, Briefcase, Archive, Eye, Video, UserCog } from 'lucide-react';
+import { LayoutDashboard, Inbox, Briefcase, Archive, Eye, Video, UserCog, CheckCircle2 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCaseSync } from '../context/CaseContext';
@@ -65,6 +65,16 @@ export default function LawyerPortal() {
   const openCase = (caseId) => {
     setActiveCaseId(caseId);
     setTab('workspace');
+  };
+
+  const handleCloseCase = async () => {
+    if (!workspace?.case?._id) return;
+    const summary = window.prompt('Enter final resolution / closing remarks:', 'Matter resolved and closed');
+    if (summary === null) return;
+    await api.post(`/lawyer/cases/${workspace.case._id}/close`, { resolutionSummary: summary });
+    await loadWorkspace(workspace.case._id);
+    await loadDashboard();
+    triggerSync('CASE_CLOSED');
   };
 
   const totalPendingCount =
@@ -198,15 +208,34 @@ export default function LawyerPortal() {
               <div className="bg-white rounded-xl border border-slate-200 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded">
-                      {workspace.case.systemCaseId}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded">
+                        {workspace.case.systemCaseId}
+                      </span>
+                      <span
+                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                          workspace.case.status === 'CLOSED'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                        }`}
+                      >
+                        {workspace.case.status}
+                      </span>
+                    </div>
                     <h3 className="text-lg font-bold text-slate-900 mt-1">{workspace.case.title}</h3>
                     <p className="text-xs text-slate-500">
                       Client: {workspace.case.clientId?.name} • Regime: {workspace.case.applicableRegime} •
                       {workspace.isActiveLawyer ? ' Active Advocate' : ' Read-Only Historical View'}
                     </p>
                   </div>
+                  {workspace.isActiveLawyer && workspace.case.status !== 'CLOSED' && (
+                    <button
+                      onClick={handleCloseCase}
+                      className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5"
+                    >
+                      <CheckCircle2 className="w-4 h-4" /> Close Case
+                    </button>
+                  )}
                 </div>
                 <div className="mt-3 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-800">
                   <span className="font-semibold">Immutable Client Narrative: </span>
