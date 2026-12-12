@@ -17,6 +17,7 @@ const {
   extractStructuredFacts,
 } = require('../services/ragClientService');
 const { checkSlaBreaches } = require('../services/slaScheduler');
+const { triggerBackgroundSync } = require('../services/supabaseSyncService');
 
 // BCI Rule 36 Compliant Neutral Lawyer Directory
 async function discoverLawyers(req, res) {
@@ -142,6 +143,7 @@ async function createCase(req, res) {
       resourceId: newCase.systemCaseId,
       details: { applicableRegime, selectedLawyerId: selectedLawyerId || null },
     });
+    triggerBackgroundSync();
 
     res.status(201).json({ case: newCase });
   } catch (err) {
@@ -182,6 +184,7 @@ async function assignLawyerToCase(req, res) {
       resourceId: caseDoc.systemCaseId,
       details: { lawyerId },
     });
+    triggerBackgroundSync();
 
     res.json({ case: caseDoc });
   } catch (err) {

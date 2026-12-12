@@ -12,6 +12,7 @@ const Consultation = require('../models/Consultation');
 const { appendAuditEvent } = require('../services/auditService');
 const { runStatutoryRagAnalysis } = require('../services/ragClientService');
 const { checkSlaBreaches } = require('../services/slaScheduler');
+const { triggerBackgroundSync } = require('../services/supabaseSyncService');
 
 async function getDashboard(req, res) {
   try {
@@ -179,6 +180,7 @@ async function respondToRequest(req, res) {
         resourceType: 'CaseAssignment',
         resourceId: assignment._id,
       });
+      triggerBackgroundSync();
     } else if (decision === 'DECLINE') {
       assignment.status = 'DECLINED';
       assignment.endedAt = new Date();
@@ -622,6 +624,7 @@ async function updateMyProfile(req, res) {
       resourceType: 'LawyerProfile',
       resourceId: profile._id,
     });
+    triggerBackgroundSync();
 
     res.json({ profile });
   } catch (err) {
@@ -653,6 +656,7 @@ async function closeCase(req, res) {
       resourceId: caseDoc.systemCaseId,
       details: { resolutionSummary },
     });
+    triggerBackgroundSync();
 
     res.json({ case: caseDoc });
   } catch (err) {

@@ -5,6 +5,7 @@ const User = require('../models/User');
 const LawyerProfile = require('../models/LawyerProfile');
 const { getJwtSecret } = require('../middleware/authMiddleware');
 const { appendAuditEvent } = require('../services/auditService');
+const { triggerBackgroundSync } = require('../services/supabaseSyncService');
 
 function getRefreshSecret() {
   return process.env.JWT_REFRESH_SECRET || 'legalconnect_v2_super_secret_refresh_key_change_me';
@@ -109,6 +110,7 @@ async function register(req, res) {
       resourceType: 'User',
       resourceId: user._id,
     });
+    triggerBackgroundSync();
 
     res.status(201).json({ accessToken, refreshToken, user: sanitizeUser(user) });
   } catch (err) {
@@ -334,6 +336,7 @@ async function resetPassword(req, res) {
       resourceType: 'User',
       resourceId: user._id,
     });
+    triggerBackgroundSync();
 
     res.json({ ok: true, message: 'Password updated successfully. Please sign in.' });
   } catch (err) {

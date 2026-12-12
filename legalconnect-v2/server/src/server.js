@@ -6,7 +6,7 @@ const { connectDB } = require('./config/db');
 const { apiLimiter } = require('./middleware/rateLimiter');
 const { startSlaScheduler } = require('./services/slaScheduler');
 const { verifyAuditChain } = require('./services/auditService');
-const { checkSupabaseConnection, syncCoreToSupabase } = require('./services/supabaseSyncService');
+const { checkSupabaseConnection, syncCoreToSupabase, restoreFromSupabase } = require('./services/supabaseSyncService');
 const { seedDatabase } = require('./seed');
 
 const authRoutes = require('./routes/authRoutes');
@@ -82,6 +82,10 @@ const PORT = Number(process.env.PORT || 5000);
 
 async function start() {
   await connectDB();
+  const restoreRes = await restoreFromSupabase().catch((err) => ({ restored: false, error: err.message }));
+  if (restoreRes.restored) {
+    console.log('[Server] Restored data from Supabase:', restoreRes);
+  }
   if (process.env.AUTO_SEED === 'true') {
     const seedRes = await seedDatabase();
     if (seedRes.seeded) {
