@@ -1,0 +1,18 @@
+name: Vakilsab Cloud Keep-Alive
+
+on:
+  schedule:
+    # Ping every 12 minutes so Render never sleeps and Supabase never pauses
+    - cron: '*/12 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render API & Supabase
+        run: |
+          curl -fsSL "https://laywer-ato0.onrender.com/api/health?full=true"
+      - name: Ping Vercel Frontend
+        run: |
+          curl -fsSL -o /dev/null "https://laywer-ten.vercel.app"
