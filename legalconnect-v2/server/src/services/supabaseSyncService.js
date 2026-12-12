@@ -37,7 +37,7 @@ async function syncCoreToSupabase() {
         session_version: u.sessionVersion || 1,
         is_active: u.isActive !== false,
       })),
-      { onConflict: 'id' }
+      { onConflict: 'email' }
     );
     if (error) throw new Error(`Supabase users sync failed: ${error.message}`);
   }
@@ -58,7 +58,7 @@ async function syncCoreToSupabase() {
         availability_status: p.availabilityStatus || 'AVAILABLE',
         is_verified_advocate: p.isVerifiedAdvocate !== false,
       })),
-      { onConflict: 'id' }
+      { onConflict: 'email' }
     );
   }
 
@@ -105,7 +105,7 @@ async function syncCoreToSupabase() {
         ended_at: a.endedAt || null,
         end_reason: a.endReason || '',
       })),
-      { onConflict: 'id' }
+      { onConflict: 'email' }
     );
   }
 
